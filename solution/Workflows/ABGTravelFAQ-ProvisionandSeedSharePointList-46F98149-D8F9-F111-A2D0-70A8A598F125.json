@@ -1,0 +1,1389 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {},
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "Initialize_Columns": {
+          "runAfter": {},
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varColumns",
+                "type": "array",
+                "value": [
+                  {
+                    "internal": "RuleId",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldText"
+                      },
+                      "FieldTypeKind": 2,
+                      "Title": "RuleId",
+                      "StaticName": "RuleId",
+                      "MaxLength": 100
+                    }
+                  },
+                  {
+                    "internal": "RecordType",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldChoice"
+                      },
+                      "FieldTypeKind": 6,
+                      "Title": "RecordType",
+                      "StaticName": "RecordType",
+                      "Choices": {
+                        "results": [
+                          "Rule",
+                          "QueryLog",
+                          "ErrorLog"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "internal": "Topic",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldChoice"
+                      },
+                      "FieldTypeKind": 6,
+                      "Title": "Topic",
+                      "StaticName": "Topic",
+                      "Choices": {
+                        "results": [
+                          "Domestic Travel",
+                          "International Travel",
+                          "Accommodation",
+                          "Meals",
+                          "Claims and Reimbursements",
+                          "Forex Visa Insurance",
+                          "Safety and Travel Guidelines",
+                          "Policy Scope and Applicability",
+                          "Out of Scope"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "internal": "TravelType",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldChoice"
+                      },
+                      "FieldTypeKind": 6,
+                      "Title": "TravelType",
+                      "StaticName": "TravelType",
+                      "Choices": {
+                        "results": [
+                          "Domestic",
+                          "International",
+                          "Both",
+                          "Not sure",
+                          "General"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "internal": "JobBandScope",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldText"
+                      },
+                      "FieldTypeKind": 2,
+                      "Title": "JobBandScope",
+                      "StaticName": "JobBandScope",
+                      "MaxLength": 100
+                    }
+                  },
+                  {
+                    "internal": "Keywords",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldMultiLineText"
+                      },
+                      "FieldTypeKind": 3,
+                      "Title": "Keywords",
+                      "StaticName": "Keywords",
+                      "RichText": false
+                    }
+                  },
+                  {
+                    "internal": "ConditionsJson",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldMultiLineText"
+                      },
+                      "FieldTypeKind": 3,
+                      "Title": "ConditionsJson",
+                      "StaticName": "ConditionsJson",
+                      "RichText": false
+                    }
+                  },
+                  {
+                    "internal": "AnswerText",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldMultiLineText"
+                      },
+                      "FieldTypeKind": 3,
+                      "Title": "AnswerText",
+                      "StaticName": "AnswerText",
+                      "RichText": false
+                    }
+                  },
+                  {
+                    "internal": "ShortReasoning",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldMultiLineText"
+                      },
+                      "FieldTypeKind": 3,
+                      "Title": "ShortReasoning",
+                      "StaticName": "ShortReasoning",
+                      "RichText": false
+                    }
+                  },
+                  {
+                    "internal": "SourceSection",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldText"
+                      },
+                      "FieldTypeKind": 2,
+                      "Title": "SourceSection",
+                      "StaticName": "SourceSection",
+                      "MaxLength": 255
+                    }
+                  },
+                  {
+                    "internal": "SourcePage",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldNumber"
+                      },
+                      "FieldTypeKind": 9,
+                      "Title": "SourcePage",
+                      "StaticName": "SourcePage"
+                    }
+                  },
+                  {
+                    "internal": "NeedsContext",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.Field"
+                      },
+                      "FieldTypeKind": 8,
+                      "Title": "NeedsContext",
+                      "StaticName": "NeedsContext"
+                    }
+                  },
+                  {
+                    "internal": "FallbackPrompt",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldMultiLineText"
+                      },
+                      "FieldTypeKind": 3,
+                      "Title": "FallbackPrompt",
+                      "StaticName": "FallbackPrompt",
+                      "RichText": false
+                    }
+                  },
+                  {
+                    "internal": "LastReviewedOn",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldDateTime"
+                      },
+                      "FieldTypeKind": 4,
+                      "Title": "LastReviewedOn",
+                      "StaticName": "LastReviewedOn",
+                      "DisplayFormat": 1
+                    }
+                  },
+                  {
+                    "internal": "QuestionText",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldMultiLineText"
+                      },
+                      "FieldTypeKind": 3,
+                      "Title": "QuestionText",
+                      "StaticName": "QuestionText",
+                      "RichText": false
+                    }
+                  },
+                  {
+                    "internal": "MatchedRuleId",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldText"
+                      },
+                      "FieldTypeKind": 2,
+                      "Title": "MatchedRuleId",
+                      "StaticName": "MatchedRuleId",
+                      "MaxLength": 100
+                    }
+                  },
+                  {
+                    "internal": "ResolutionStatus",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldChoice"
+                      },
+                      "FieldTypeKind": 6,
+                      "Title": "ResolutionStatus",
+                      "StaticName": "ResolutionStatus",
+                      "Choices": {
+                        "results": [
+                          "Answered",
+                          "ClarificationNeeded",
+                          "NotFound",
+                          "OutOfScope",
+                          "Error"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "internal": "UserEmail",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldText"
+                      },
+                      "FieldTypeKind": 2,
+                      "Title": "UserEmail",
+                      "StaticName": "UserEmail",
+                      "MaxLength": 255
+                    }
+                  },
+                  {
+                    "internal": "ErrorDetails",
+                    "payload": {
+                      "__metadata": {
+                        "type": "SP.FieldMultiLineText"
+                      },
+                      "FieldTypeKind": 3,
+                      "Title": "ErrorDetails",
+                      "StaticName": "ErrorDetails",
+                      "RichText": false
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "Initialize_Rules": {
+          "runAfter": {
+            "Initialize_Columns": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varRules",
+                "type": "array",
+                "value": [
+                  {
+                    "Title": "Policy Effective Date and Validity",
+                    "RuleId": "RULE_001",
+                    "RecordType": "Rule",
+                    "Topic": "Policy Scope and Applicability",
+                    "TravelType": "General",
+                    "JobBandScope": "All",
+                    "Keywords": "effective date,valid till,validity,when effective,expiry,review,policy number,abmcpl,2025,2029,replace",
+                    "ConditionsJson": "{\"travelType\": \"General\"}",
+                    "AnswerText": "Policy ABMCPL / GHR / CORP ADMIN/2025 is effective from 1 July 2025 (replacing ABMCL/GHR/2016) and is valid till 31 March 2029, with a scheduled review in October 2028.",
+                    "ShortReasoning": "Explicit policy metadata and header dates in the Group Travel Policy 2025.",
+                    "SourceSection": "Policy Header / Applicability & Annexure A Sec 1.6",
+                    "SourcePage": 2,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Policy Principles, Actuals Model, and Budget",
+                    "RuleId": "RULE_002",
+                    "RecordType": "Rule",
+                    "Topic": "Policy Scope and Applicability",
+                    "TravelType": "General",
+                    "JobBandScope": "All",
+                    "Keywords": "principle,trust,actuals,limits,code of conduct,misuse,breach,budget,budget cut,brilliant basics,save smart",
+                    "ConditionsJson": "{\"travelType\": \"General\"}",
+                    "AnswerText": "The policy shifts from a limits-based model to reimbursement at actuals grounded in trust. Employees must exercise sound judgment and integrity; misuse or breach is treated as a violation of the Group's Code of Conduct. Travel provisions are subject to budget availability and Business Heads can reduce provisions during a budget cut.",
+                    "ShortReasoning": "Core policy principles and governance stated in Sections 1 and 2.",
+                    "SourceSection": "Section 1 & Section 2",
+                    "SourcePage": 5,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Policy Contacts and Administration",
+                    "RuleId": "RULE_003",
+                    "RecordType": "Rule",
+                    "Topic": "Policy Scope and Applicability",
+                    "TravelType": "General",
+                    "JobBandScope": "All",
+                    "Keywords": "contact,help,escalation,admin,rewards,email,corporate admin,gcoe,support",
+                    "ConditionsJson": "{\"travelType\": \"General\"}",
+                    "AnswerText": "For assistance with the Group Travel Policy, contact Corporate Administration (corporate.admin@adityabirla.com) or GCOE - Rewards & Benefits (abg.rewardspolicy@adityabirla.com).",
+                    "ShortReasoning": "Official implementation contacts listed on the policy cover letter and metadata page.",
+                    "SourceSection": "Cover Letter & Policy Metadata",
+                    "SourcePage": 2,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic Travel Policy Applicability",
+                    "RuleId": "RULE_004",
+                    "RecordType": "Rule",
+                    "Topic": "Policy Scope and Applicability",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "JB 9+",
+                    "Keywords": "domestic applicability,who is covered,eligible domestic,job band 9,jb 9,management cadre,india business",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\", \"minJobBand\": \"JB 9\"}",
+                    "AnswerText": "The Domestic Travel Policy (travel within India) applies to all management cadre employees at Job Band 9 and above in India-based businesses. Businesses outside India may adopt this policy or follow business-specific policies.",
+                    "ShortReasoning": "Applicability clause defines management cadre eligibility for domestic travel.",
+                    "SourceSection": "Section 2.i & 2.ii - Applicability",
+                    "SourcePage": 5,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "International Travel Policy Applicability and Approval",
+                    "RuleId": "RULE_005",
+                    "RecordType": "Rule",
+                    "Topic": "Policy Scope and Applicability",
+                    "TravelType": "International",
+                    "JobBandScope": "JB 11+",
+                    "Keywords": "international applicability,eligible international,job band 11,jb 11,approving authority,jb 3,who approves international",
+                    "ConditionsJson": "{\"travelType\": \"International\", \"minJobBand\": \"JB 11\"}",
+                    "AnswerText": "The International Travel Policy applies to all management cadre employees at Job Band 11 and above. Employees at Job Band 3 and above serve as the approving authority for international travel.",
+                    "ShortReasoning": "Eligibility and international approval hierarchy defined in Applicability and Annexure A.",
+                    "SourceSection": "Section 2.iii & Annexure A Sec 1.3",
+                    "SourcePage": 5,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Business Flexibility, Trainees, Interns, Consultants, Long Travel",
+                    "RuleId": "RULE_006",
+                    "RecordType": "Rule",
+                    "Topic": "Policy Scope and Applicability",
+                    "TravelType": "Both",
+                    "JobBandScope": "Special",
+                    "Keywords": "flexibility,trainee,intern,jb 10,jb 11,frequently travelled,beyond one month,1 month,30 days,advisor,retainer,consultant,contractual",
+                    "ConditionsJson": "{\"travelType\": \"Both\"}",
+                    "AnswerText": "Policy terms apply for travel up to 1 month. Businesses have flexibility within overall limits for: (i) trainees/interns, (ii) domestic entitlements for JB 10 & 11 (may continue JB 8-9 entitlements), (iii) frequently travelled unit/regional HQ locations, and (iv) travel beyond 1 month. Advisors, retainers, and consultants are governed by their contractual terms.",
+                    "ShortReasoning": "Flexibility provisions and special employment categories in Section 3 and Annexure A.",
+                    "SourceSection": "Section 3 & Annexure A Sec 1.4-1.5",
+                    "SourcePage": 5,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Employees Outside India Travelling to India",
+                    "RuleId": "RULE_007",
+                    "RecordType": "Rule",
+                    "Topic": "Policy Scope and Applicability",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "All",
+                    "Keywords": "expatriate,expat,outside india,visiting india,travelling to india,inbound india",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\"}",
+                    "AnswerText": "Employees from countries outside India, including Indian Expatriates, travelling to India for business purposes are governed by the Aditya Birla Group Domestic Travel Policy for India for stay, travel, etc. within India.",
+                    "ShortReasoning": "Inbound business travel to India follows the India domestic travel policy.",
+                    "SourceSection": "Annexure A Section 12",
+                    "SourcePage": 16,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "ABG Travel Portal and Prior Approval",
+                    "RuleId": "RULE_008",
+                    "RecordType": "Rule",
+                    "Topic": "Domestic Travel",
+                    "TravelType": "Both",
+                    "JobBandScope": "All",
+                    "Keywords": "portal,abg travel portal,book,booking,prior approval,manager approval,digital drive,adminee",
+                    "ConditionsJson": "{\"travelType\": \"Both\"}",
+                    "AnswerText": "Prior approval in consultation with the reporting manager (with duly explained reason) is required before booking. All travel services (flights, hotels, rental cars, forex, visa, travel insurance) for India-based employees and mapped non-India employees must be booked exclusively through the ABG Travel Portal.",
+                    "ShortReasoning": "Mandatory portal routing and pre-travel approval requirements.",
+                    "SourceSection": "Section 4.1.1 & Annexure A Sec 1.2, 2.1-2.2",
+                    "SourcePage": 14,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic Travel Mode - Exec A to JB 2",
+                    "RuleId": "RULE_009",
+                    "RecordType": "Rule",
+                    "Topic": "Domestic Travel",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "Exec A to JB 2",
+                    "Keywords": "domestic flight,air travel,train,rail,railway,local conveyance,car,exec a,jb 1,jb 2,jb1,jb2,business class,1 ac,hired car",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\", \"jobBand\": \"Exec A to JB 2\"}",
+                    "AnswerText": "For Domestic travel, Exec A up to Job Band 2 are entitled to: Air Travel = Business Class (encouraged to opt for Premier Economy/Economy if Business fare is exorbitantly high or flight < 90 mins); Railways = 1 AC; Local Conveyance = Hired car.",
+                    "ShortReasoning": "Table 1 domestic mode entitlements with Save Smart short-flight guidance.",
+                    "SourceSection": "Section 4.1 Table 1 & Sec 4.1.2.a",
+                    "SourcePage": 6,
+                    "NeedsContext": true,
+                    "FallbackPrompt": "Please confirm your Job Band if you need exact domestic travel mode entitlements for another band.",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic Travel Mode - JB 3 to JB 5",
+                    "RuleId": "RULE_010",
+                    "RecordType": "Rule",
+                    "Topic": "Domestic Travel",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "JB 3 to JB 5",
+                    "Keywords": "domestic flight,air travel,train,rail,railway,local conveyance,jb 3,jb 4,jb 5,jb3,jb4,jb5,premium economy,1 ac,hired car",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\", \"jobBand\": \"JB 3 to JB 5\"}",
+                    "AnswerText": "For Domestic travel, Job Band 3 to Job Band 5 are entitled to: Air Travel = Economy / Premium Economy Class; Railways = 1 AC; Local Conveyance = Hired car.",
+                    "ShortReasoning": "Table 1 domestic mode entitlements for JB 3 to JB 5.",
+                    "SourceSection": "Section 4.1 Table 1",
+                    "SourcePage": 6,
+                    "NeedsContext": true,
+                    "FallbackPrompt": "Please confirm your Job Band if checking for a different band.",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic Travel Mode - JB 6 and JB 7",
+                    "RuleId": "RULE_011",
+                    "RecordType": "Rule",
+                    "Topic": "Domestic Travel",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "JB 6 and JB 7",
+                    "Keywords": "domestic flight,air travel,train,rail,railway,local conveyance,jb 6,jb 7,jb6,jb7,premium economy,2 ac,3 ac,cab",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\", \"jobBand\": \"JB 6 and JB 7\"}",
+                    "AnswerText": "For Domestic travel, Job Band 6 and Job Band 7 are entitled to: Air Travel = Economy / Premium Economy Class; Railways = 1 AC / 2 AC / 3 AC; Local Conveyance = Cab.",
+                    "ShortReasoning": "Table 1 domestic mode entitlements for JB 6 and JB 7.",
+                    "SourceSection": "Section 4.1 Table 1",
+                    "SourcePage": 6,
+                    "NeedsContext": true,
+                    "FallbackPrompt": "Please confirm your Job Band if checking for a different band.",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic Travel Mode - JB 8 and JB 9",
+                    "RuleId": "RULE_012",
+                    "RecordType": "Rule",
+                    "Topic": "Domestic Travel",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "JB 8 and JB 9",
+                    "Keywords": "domestic flight,air travel,train,rail,railway,local conveyance,jb 8,jb 9,jb8,jb9,economy,2 ac,3 ac,cab",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\", \"jobBand\": \"JB 8 and JB 9\"}",
+                    "AnswerText": "For Domestic travel, Job Band 8 and Job Band 9 are entitled to: Air Travel = Economy Class; Railways = 2 AC / 3 AC; Local Conveyance = Cab.",
+                    "ShortReasoning": "Table 1 domestic mode entitlements for JB 8 and JB 9.",
+                    "SourceSection": "Section 4.1 Table 1",
+                    "SourcePage": 6,
+                    "NeedsContext": true,
+                    "FallbackPrompt": "Please confirm your Job Band if checking for a different band.",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic Flight Fare Window and No Show Recovery",
+                    "RuleId": "RULE_013",
+                    "RecordType": "Rule",
+                    "Topic": "Domestic Travel",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "All",
+                    "Keywords": "domestic flight,lowest fare,1 hour,departure time,preferred airline,no show,no-show",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\"}",
+                    "AnswerText": "Domestic flights must be booked on the ABG Travel Portal selecting the lowest available fare within +/- 1 hour of the preferred departure time. Avoid choosing a preferred airline if it incurs higher cost. Unjustified No Show costs will be recovered from the employee.",
+                    "ShortReasoning": "Booking window and no-show cost recovery rules for domestic air travel.",
+                    "SourceSection": "Section 4.1.1 & 4.1.2",
+                    "SourcePage": 6,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic Train Travel Duration and Station Facilities",
+                    "RuleId": "RULE_014",
+                    "RecordType": "Rule",
+                    "Topic": "Domestic Travel",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "All",
+                    "Keywords": "train,rail,railway,12 hours,air entitlement,transit lounge,shower,railway station",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\"}",
+                    "AnswerText": "Expenses for transit lounge and shower facilities at railway stations are reimbursed on actuals. Where train travel duration exceeds 12 hours, employees are entitled to air travel.",
+                    "ShortReasoning": "Train duration threshold for air travel and railway station facility reimbursement.",
+                    "SourceSection": "Section 4.1.3",
+                    "SourcePage": 6,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Road Travel Night Hours and Car Rental Billing",
+                    "RuleId": "RULE_015",
+                    "RecordType": "Rule",
+                    "Topic": "Safety and Travel Guidelines",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "All",
+                    "Keywords": "road,highway,expressway,8 pm,8:00 pm,6 am,6:00 am,night travel,car rental,vendor invoice,female odd hours",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\"}",
+                    "AnswerText": "Travel on highways and expressways between 8:00 PM and 6:00 AM local time should be avoided due to safety concerns; any exception requires prior approval from the reporting manager or designated approving authority. Female employees are recommended to avoid odd-hour arrivals/departures. For car rentals, verify the vendor invoice, settle, and claim.",
+                    "ShortReasoning": "Night highway restriction and road safety guidelines.",
+                    "SourceSection": "Section 4.1.4 & Annexure A Sec 3.2",
+                    "SourcePage": 7,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic Local Conveyance, Radio Cabs, Female Hired Car, Manufacturing Units",
+                    "RuleId": "RULE_016",
+                    "RecordType": "Rule",
+                    "Topic": "Domestic Travel",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "All",
+                    "Keywords": "local conveyance,cab,ola,uber,radio cab,airport pickup,home city,full-day rental,female hired car,manufacturing unit,remote location,outside city",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\"}",
+                    "AnswerText": "Radio cabs (Ola/Uber) are encouraged in metro/city areas. Airport pickup cars must not be continued for local transport in the home city. Female employees across all Job Bands may choose hired cars on outstation duty for local travel. Avoid full-day car rentals when operating from a single office; use ABG Travel Portal metro airport pickup/drop rates. Travel to manufacturing units outside city limits is reimbursed at actuals.",
+                    "ShortReasoning": "Local conveyance, female safety option, and remote unit travel rules.",
+                    "SourceSection": "Section 4.1.5 & Annexure A Sec 10",
+                    "SourcePage": 7,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic Stay Entitlement - JB 3 and above",
+                    "RuleId": "RULE_017",
+                    "RecordType": "Rule",
+                    "Topic": "Accommodation",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "JB 3 and above",
+                    "Keywords": "domestic hotel,stay,accommodation,rack rate,tariff,jb 3,jb 2,jb 1,exec a,14000,8500,16800,room rate",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\", \"jobBand\": \"JB 3 and above\"}",
+                    "AnswerText": "Domestic Hotel Stay Entitlement for JB 3 and above (Single occupancy, indicative rack rate in INR, room only, excl. taxes): Category I (Metro) cities = INR 14,000 (up to 20% tolerance = INR 16,800 for high-cost/peak season); Category II cities = INR 8,500. Star-rating limits have been removed.",
+                    "ShortReasoning": "Table 2 domestic hotel tariff limits for JB 3 and above.",
+                    "SourceSection": "Section 4.2 Table 2",
+                    "SourcePage": 7,
+                    "NeedsContext": true,
+                    "FallbackPrompt": "Which city and Job Band are you travelling under?",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic Stay Entitlement - JB 4 to JB 7",
+                    "RuleId": "RULE_018",
+                    "RecordType": "Rule",
+                    "Topic": "Accommodation",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "JB 4 to JB 7",
+                    "Keywords": "domestic hotel,stay,accommodation,rack rate,tariff,jb 4,jb 5,jb 6,jb 7,9000,6500,10800,room rate",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\", \"jobBand\": \"JB 4 to JB 7\"}",
+                    "AnswerText": "Domestic Hotel Stay Entitlement for JB 4 to JB 7 (Single occupancy, indicative rack rate in INR, room only, excl. taxes): Category I (Metro) cities = INR 9,000 (up to 20% tolerance = INR 10,800 for high-cost/peak season); Category II cities = INR 6,500.",
+                    "ShortReasoning": "Table 2 domestic hotel tariff limits for JB 4 to JB 7.",
+                    "SourceSection": "Section 4.2 Table 2",
+                    "SourcePage": 7,
+                    "NeedsContext": true,
+                    "FallbackPrompt": "Which city and Job Band are you travelling under?",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic Stay Entitlement - JB 8 to JB 9",
+                    "RuleId": "RULE_019",
+                    "RecordType": "Rule",
+                    "Topic": "Accommodation",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "JB 8 to JB 9",
+                    "Keywords": "domestic hotel,stay,accommodation,rack rate,tariff,jb 8,jb 9,7000,4500,8400,room rate",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\", \"jobBand\": \"JB 8 to JB 9\"}",
+                    "AnswerText": "Domestic Hotel Stay Entitlement for JB 8 to JB 9 (Single occupancy, indicative rack rate in INR, room only, excl. taxes): Category I (Metro) cities = INR 7,000 (up to 20% tolerance = INR 8,400 for high-cost/peak season); Category II cities = INR 4,500.",
+                    "ShortReasoning": "Table 2 domestic hotel tariff limits for JB 8 to JB 9.",
+                    "SourceSection": "Section 4.2 Table 2",
+                    "SourcePage": 7,
+                    "NeedsContext": true,
+                    "FallbackPrompt": "Which city and Job Band are you travelling under?",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic City Categories, ABG My Stay, Guest House Preference",
+                    "RuleId": "RULE_020",
+                    "RecordType": "Rule",
+                    "Topic": "Accommodation",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "All",
+                    "Keywords": "category 1,category i,category 2,category ii,metro city,mumbai,bangalore,chennai,delhi,gurgaon,noida,hyderabad,pune,kolkata,20%,tolerance,guest house,transit house,my stay,conference hotel,wellness",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\"}",
+                    "AnswerText": "Category I (Metro) cities are Mumbai, Bangalore, Chennai, Delhi, Gurgaon, Noida, Hyderabad, Pune, and Kolkata (up to 20% rate tolerance for peak season/high-cost). Category II covers all other locations. First preference must be Company Guest House or Transit House (booked via ABG Travel Portal/ABG My Stay); hotel bookings must be routed through ABG My Stay on ABG Adminee. Organizer-blocked conference hotels at contracted rates are permitted.",
+                    "ShortReasoning": "City classification, booking channel, and accommodation priority rules.",
+                    "SourceSection": "Section 4.2 Table 2 & Sec 4.2.1-4.2.7",
+                    "SourcePage": 7,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Female Employee Accommodation and Safety Provisions",
+                    "RuleId": "RULE_021",
+                    "RecordType": "Rule",
+                    "Topic": "Accommodation",
+                    "TravelType": "Both",
+                    "JobBandScope": "All",
+                    "Keywords": "female,woman,women,hotel safety,lobby,elevator,interconnecting,corridor,guest house female",
+                    "ConditionsJson": "{\"travelType\": \"Both\"}",
+                    "AnswerText": "Female employees may choose to stay at a hotel (per entitlement) even in cities with a Company Guest House. Across both domestic and international travel, female employees are advised to request rooms near the hotel lobby or elevators and avoid interconnecting rooms or rooms at the end of corridors.",
+                    "ShortReasoning": "Specific safety and accommodation provisions for female travellers.",
+                    "SourceSection": "Section 4.2.5-4.2.6 & Section 5.2.2",
+                    "SourcePage": 8,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Domestic Meals and Without-Receipt Cap",
+                    "RuleId": "RULE_022",
+                    "RecordType": "Rule",
+                    "Topic": "Meals",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "All",
+                    "Keywords": "domestic meal,meals,food,breakfast,lunch,dinner,500,inr 500,without receipt,no receipt,no bill,actuals",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\"}",
+                    "AnswerText": "Domestic meal expenses during official travel are reimbursable at actual cost (reasonable and prudent). Where receipts are unavailable, reimbursement may be claimed up to a maximum of INR 500 per day.",
+                    "ShortReasoning": "Domestic meal reimbursement follows actuals with a 500 INR/day cap when receipts are missing.",
+                    "SourceSection": "Section 4.3 - Meals",
+                    "SourcePage": 9,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Miscellaneous and Non-Reimbursable Personal Expenses",
+                    "RuleId": "RULE_023",
+                    "RecordType": "Rule",
+                    "Topic": "Claims and Reimbursements",
+                    "TravelType": "Both",
+                    "JobBandScope": "All",
+                    "Keywords": "miscellaneous,personal expense,non-reimbursable,movies,tv,massage,spa,beauty,cigarettes,loyalty,fines,traffic fine,without bills",
+                    "ConditionsJson": "{\"travelType\": \"Both\"}",
+                    "AnswerText": "Business miscellaneous expenses are reimbursable at actuals (if unsupported by bills, subject to manager's approval on reasonability). Non-reimbursable personal expenses settled directly by the employee include: paid movies/TV, massages/beauty/health treatments, cigarettes, annual fees for hotel/airline loyalty schemes, and fines for violation of laws (subject to explanation).",
+                    "ShortReasoning": "Rules for miscellaneous business claims and excluded personal items.",
+                    "SourceSection": "Section 4.4 & Section 5.5",
+                    "SourcePage": 9,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Laundry Expense Reimbursement Rule",
+                    "RuleId": "RULE_024",
+                    "RecordType": "Rule",
+                    "Topic": "Claims and Reimbursements",
+                    "TravelType": "Both",
+                    "JobBandScope": "All",
+                    "Keywords": "laundry,washing,ironing,dry cleaning,3 days,greater than 3 days,more than 3 days",
+                    "ConditionsJson": "{\"travelType\": \"Both\"}",
+                    "AnswerText": "Laundry expenses are reimbursed only when the travel duration is greater than 3 days (applies to both domestic and international travel).",
+                    "ShortReasoning": "Duration threshold (> 3 days) explicitly required for laundry reimbursement.",
+                    "SourceSection": "Section 4.4.2 & Section 5.5.2",
+                    "SourcePage": 9,
+                    "NeedsContext": true,
+                    "FallbackPrompt": "Please share your trip duration in days to confirm laundry eligibility.",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Official Entertainment, Bar Tabs, and Alcohol Approval",
+                    "RuleId": "RULE_025",
+                    "RecordType": "Rule",
+                    "Topic": "Claims and Reimbursements",
+                    "TravelType": "Both",
+                    "JobBandScope": "All",
+                    "Keywords": "entertainment,official entertainment,client dinner,alcohol,bar,bar tab,liquor,drinks,function head",
+                    "ConditionsJson": "{\"travelType\": \"Both\"}",
+                    "AnswerText": "Official entertainment expenses incurred with clients, partners, and business associates are reimbursed at actuals with necessary receipts. Any official entertainment expenses that include bar tabs or alcohol-related costs require special approval from the Function Head.",
+                    "ShortReasoning": "Receipt requirement and Function Head approval requirement for alcohol/bar expenses.",
+                    "SourceSection": "Section 4.4.3 & Section 5.5.3",
+                    "SourcePage": 9,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "International Air Travel Entitlement and Flying Time",
+                    "RuleId": "RULE_026",
+                    "RecordType": "Rule",
+                    "Topic": "International Travel",
+                    "TravelType": "International",
+                    "JobBandScope": "All",
+                    "Keywords": "international flight,international air,long haul,short haul,6 hours,6 hrs,flying time,layover,transit,6 hours window,no show,business class,premium economy",
+                    "ConditionsJson": "{\"travelType\": \"International\"}",
+                    "AnswerText": "International Air Travel Entitlement: JB 2 and above = Business Class; JB 3 to JB 5 = Business for long-haul flights (> 6 hrs flying time) and Premium Economy/Economy for short-haul (< 6 hrs); JB 6 and below = Economy / Premium Economy. Flying time uses airline published flight duration (including one-stop legs) excluding transit/layover time. Book via ABG Travel Portal lowest fare within +/- 6 hours of preferred departure. Unjustified No Show costs are recovered from employee.",
+                    "ShortReasoning": "Table 3 international air class, flying-time rule, and +/- 6h booking window.",
+                    "SourceSection": "Section 5.1 Table 3 & Sec 5.1.1-5.1.3",
+                    "SourcePage": 10,
+                    "NeedsContext": true,
+                    "FallbackPrompt": "Please confirm your Job Band and total flying time (excluding layover) for exact flight class.",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "International Stay Entitlements and Extended Stays",
+                    "RuleId": "RULE_027",
+                    "RecordType": "Rule",
+                    "Topic": "Accommodation",
+                    "TravelType": "International",
+                    "JobBandScope": "All",
+                    "Keywords": "international hotel,international stay,usd,400,300,250,200,150,north america,europe,australia,hong kong,singapore,japan,rest of world,airbnb,service apartment,extended stay",
+                    "ConditionsJson": "{\"travelType\": \"International\"}",
+                    "AnswerText": "International Hotel Indicative Rack Rates (USD/day, room only, excl. taxes, Single occupancy): JB 3 and above = USD 400 (North America, Europe, Australia, Hong Kong, Singapore, Japan) / USD 300 (Rest of world); JB 4 to JB 7 = USD 300 / USD 250; JB 8 and below = USD 200 / USD 150. For extended stays in one city, explore service apartments or Airbnb rentals.",
+                    "ShortReasoning": "Table 4 international stay caps by Job Band and geography, plus extended stay guidance.",
+                    "SourceSection": "Section 5.2 Table 4 & Sec 5.2.1-5.2.4",
+                    "SourcePage": 11,
+                    "NeedsContext": true,
+                    "FallbackPrompt": "Please share your Job Band and destination region for your exact USD limit.",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "International Meals Without Receipt and Local Conveyance",
+                    "RuleId": "RULE_028",
+                    "RecordType": "Rule",
+                    "Topic": "Meals",
+                    "TravelType": "International",
+                    "JobBandScope": "All",
+                    "Keywords": "international meal,international food,usd 20,20 usd,without receipt,international conveyance,local transport",
+                    "ConditionsJson": "{\"travelType\": \"International\"}",
+                    "AnswerText": "International meal expenses during official travel are reimbursable at actual cost (reasonable). Where receipts are unavailable, reimbursement may be claimed up to a maximum of USD 20 per day. International local conveyance is also reimbursable at actual cost (reasonable).",
+                    "ShortReasoning": "International meal reimbursement follows actuals with a USD 20/day no-receipt cap.",
+                    "SourceSection": "Section 5.3 & Section 5.4",
+                    "SourcePage": 11,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "International Travel Insurance Mandate",
+                    "RuleId": "RULE_029",
+                    "RecordType": "Rule",
+                    "Topic": "Forex Visa Insurance",
+                    "TravelType": "International",
+                    "JobBandScope": "All",
+                    "Keywords": "insurance,travel insurance,overseas insurance,medical insurance,mandatory,annual insurance",
+                    "ConditionsJson": "{\"travelType\": \"International\"}",
+                    "AnswerText": "It is mandatory for all international travelers to take an overseas travel insurance policy with maximum coverage prior to travel. Frequent international travelers are required to obtain annual overseas medical insurance.",
+                    "ShortReasoning": "Mandatory pre-travel insurance requirement for international trips.",
+                    "SourceSection": "Section 5.6 - Travel Insurance",
+                    "SourcePage": 12,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Foreign Exchange (Forex) Cash Limit and Settlement",
+                    "RuleId": "RULE_030",
+                    "RecordType": "Rule",
+                    "Topic": "Forex Visa Insurance",
+                    "TravelType": "International",
+                    "JobBandScope": "All",
+                    "Keywords": "forex,foreign exchange,cash,usd 500,500 cash,forex card,indian credit card,surcharge,15 days",
+                    "ConditionsJson": "{\"travelType\": \"International\"}",
+                    "AnswerText": "Forex services must be routed through the ABG Travel Portal only and used strictly for official travel (not personal expenses). Employees should take a maximum of USD 500 in cash and the balance on card. Avoid using Indian credit cards overseas (extra exchange rate and surcharge). Submit expense statement against forex within 15 days of return.",
+                    "ShortReasoning": "Cash vs. card split, portal routing, and 15-day forex accounting rule.",
+                    "SourceSection": "Section 5.7 - Foreign Exchange",
+                    "SourcePage": 13,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "International Data Roaming, SIM, and Wi-Fi",
+                    "RuleId": "RULE_031",
+                    "RecordType": "Rule",
+                    "Topic": "Forex Visa Insurance",
+                    "TravelType": "International",
+                    "JobBandScope": "All",
+                    "Keywords": "roaming,vi data,sim,prepaid sim,wifi,wi-fi,ms teams,data package,communication",
+                    "ConditionsJson": "{\"travelType\": \"International\"}",
+                    "AnswerText": "International travelers are required to activate the appropriate Vi Data roaming package for their destination or use a local pre-paid SIM if more convenient. Use Wi-Fi for MS Teams meetings or high data usage.",
+                    "ShortReasoning": "Data roaming and Wi-Fi usage guidelines (phone cost limits follow Telecom Policy).",
+                    "SourceSection": "Section 5.8.1 & 5.8.2",
+                    "SourcePage": 13,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Travel Risk Mitigation, Executive Flights, and Code Red",
+                    "RuleId": "RULE_032",
+                    "RecordType": "Rule",
+                    "Topic": "Safety and Travel Guidelines",
+                    "TravelType": "Both",
+                    "JobBandScope": "All",
+                    "Keywords": "safety,risk,md,dmd,top 3,same flight,code red,emergency,adminee,local emergency",
+                    "ConditionsJson": "{\"travelType\": \"Both\"}",
+                    "AnswerText": "To safeguard business continuity, MD, DMD, or the top 3 Management executives from the same business unit or function should avoid travelling on the same flight. During travel within India, use the Adminee app – Code Red program for assistance. For overseas travel, use the local emergency number.",
+                    "ShortReasoning": "Executive flight separation and emergency assistance channels.",
+                    "SourceSection": "Annexure A Section 3",
+                    "SourcePage": 14,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Passport Validity and Visa Cost Coverage",
+                    "RuleId": "RULE_033",
+                    "RecordType": "Rule",
+                    "Topic": "Forex Visa Insurance",
+                    "TravelType": "International",
+                    "JobBandScope": "All",
+                    "Keywords": "passport,6 months,passport renewal,visa,business visa,work visa,airport tax,exit tax",
+                    "ConditionsJson": "{\"travelType\": \"International\"}",
+                    "AnswerText": "Employees must maintain a valid passport with at least 6 months validity; passport and renewal expenses are the employee's responsibility and are NOT reimbursed. Employees must apply for the correct visa type (Business/Work; long-term business visa suggested). The company bears the cost of the visa, airport tax, exit tax, and visit-related taxes.",
+                    "ShortReasoning": "Passport cost exclusion vs. company-paid visa and travel taxes.",
+                    "SourceSection": "Annexure A Section 5 & Section 6",
+                    "SourcePage": 14,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Baggage, Itinerary Changes, Airport Lounge, and Advances",
+                    "RuleId": "RULE_034",
+                    "RecordType": "Rule",
+                    "Topic": "Claims and Reimbursements",
+                    "TravelType": "Both",
+                    "JobBandScope": "All",
+                    "Keywords": "baggage,luggage,excess baggage,itinerary change,cancellation,lounge,wash and change,travel advance,credit card,forex card",
+                    "ConditionsJson": "{\"travelType\": \"Both\"}",
+                    "AnswerText": "Adhere to airline baggage allowance limits; excess baggage for official documents/assets is reimbursed subject to manager approval. Minimize itinerary changes and cancel/modify within timelines to avoid No Show fees. Airport wash-and-change / lounge facilities may be used and claimed for early arrivals, late departures, or transit. Credit card or preloaded forex card is recommended over advances.",
+                    "ShortReasoning": "Operational travel guidelines for baggage, cancellations, lounges, and payment mode.",
+                    "SourceSection": "Annexure A Sections 7, 8, 9, 11",
+                    "SourcePage": 15,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Weekend Layover Cost Analysis",
+                    "RuleId": "RULE_035",
+                    "RecordType": "Rule",
+                    "Topic": "Claims and Reimbursements",
+                    "TravelType": "Both",
+                    "JobBandScope": "All",
+                    "Keywords": "weekend,layover,stay over,stay-over,cost analysis,weekend stay",
+                    "ConditionsJson": "{\"travelType\": \"Both\"}",
+                    "AnswerText": "When an employee desires to stay at a location over the weekend instead of returning home, they must prepare a cost analysis (incremental stay, conveyance, and meal expenses vs. round-trip travel costs). The employee's manager evaluates the request based on cost saving and business needs.",
+                    "ShortReasoning": "Requirement for cost-comparison analysis and manager approval for weekend layovers.",
+                    "SourceSection": "Annexure A Section 13",
+                    "SourcePage": 16,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Travel Claim Submission Deadline, Advances, and GST",
+                    "RuleId": "RULE_036",
+                    "RecordType": "Rule",
+                    "Topic": "Claims and Reimbursements",
+                    "TravelType": "Both",
+                    "JobBandScope": "All",
+                    "Keywords": "claim,submission,deadline,7 days,expense statement,annexure b,annexure c,settle advance,foreign currency advance,exchange rate,gst,gst number,digital expense",
+                    "ConditionsJson": "{\"travelType\": \"Both\"}",
+                    "AnswerText": "All travel expense claims must be submitted via the Travel Expenses statement (Annexure B for domestic, Annexure C for international) or Digital Expense management tool (where active) within 7 days of completion of travel, settling any advances at the same time. Foreign currency advances settle in the same currency (or at the forex agent encashment rate if settled in origin local currency). Employees must ensure the correct GST number (from ABG Adminee) is on invoices before settlement.",
+                    "ShortReasoning": "7-day claim window, advance settlement currency rule, and GST invoice verification.",
+                    "SourceSection": "Annexure A Sections 14, 16 & Annexures B, C",
+                    "SourcePage": 16,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Paperless Travel, Digi Yatra, and e-Immigration",
+                    "RuleId": "RULE_037",
+                    "RecordType": "Rule",
+                    "Topic": "Safety and Travel Guidelines",
+                    "TravelType": "Both",
+                    "JobBandScope": "All",
+                    "Keywords": "paperless,boarding pass,digi yatra,digiyatra,e-immigration,e-gate,airport entry",
+                    "ConditionsJson": "{\"travelType\": \"Both\"}",
+                    "AnswerText": "Paperless boarding passes on mobile devices are encouraged. For Indian airports, Digi Yatra is recommended for seamless entry/exit. For international travel, employees are encouraged to register for e-immigration and use e-gates.",
+                    "ShortReasoning": "Digital Drive initiatives for airport transit efficiency.",
+                    "SourceSection": "Annexure A Section 15",
+                    "SourcePage": 16,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Out of Scope - Guest House / Transit House Policy",
+                    "RuleId": "RULE_038",
+                    "RecordType": "Rule",
+                    "Topic": "Out of Scope",
+                    "TravelType": "Domestic",
+                    "JobBandScope": "All",
+                    "Keywords": "guest house policy,transit house policy,abmcpl/corp admin/2024,guest house rules,guest house tariff,guest house booking rules",
+                    "ConditionsJson": "{\"travelType\": \"Domestic\", \"outOfScope\": true}",
+                    "AnswerText": "This topic is outside the currently loaded policy scope. While the Group Travel Policy 2025 states that Company Guest House or Transit House is the first accommodation preference, detailed rules are governed by Policy ABMCPL/CORP ADMIN/2024, which is referenced on page 8 but is not currently loaded.",
+                    "ShortReasoning": "Referenced external Guest House policy is not loaded in the single-document knowledge base.",
+                    "SourceSection": "Section 4.2.1 (External Reference)",
+                    "SourcePage": 8,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Out of Scope - Telecommunications Policy",
+                    "RuleId": "RULE_039",
+                    "RecordType": "Rule",
+                    "Topic": "Out of Scope",
+                    "TravelType": "International",
+                    "JobBandScope": "All",
+                    "Keywords": "telephone,phone bill,telecommunications policy,telecom policy,mobile bill,call charges,telephone reimbursement",
+                    "ConditionsJson": "{\"travelType\": \"International\", \"outOfScope\": true}",
+                    "AnswerText": "This topic is outside the currently loaded policy scope. Section 5.8.3 states that telephone expenses are reimbursed as per the business's telecommunications policy or the current ABG Telecommunications Policy, which is referenced on page 13 but is not currently loaded.",
+                    "ShortReasoning": "Referenced external Telecommunications policy is not loaded in the single-document knowledge base.",
+                    "SourceSection": "Section 5.8.3 (External Reference)",
+                    "SourcePage": 13,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Out of Scope - MICE and Events Policy",
+                    "RuleId": "RULE_040",
+                    "RecordType": "Rule",
+                    "Topic": "Out of Scope",
+                    "TravelType": "Both",
+                    "JobBandScope": "All",
+                    "Keywords": "mice,events policy,offsite,conference event policy,abmcpl / corp admin / 2024",
+                    "ConditionsJson": "{\"travelType\": \"Both\", \"outOfScope\": true}",
+                    "AnswerText": "This topic is outside the currently loaded policy scope. Annexure A Section 17 states that MICE & Events are governed by MICE & Events Policy ABMCPL / CORP ADMIN / 2024 – Version 3, which is referenced on page 16 but is not currently loaded.",
+                    "ShortReasoning": "Referenced external MICE & Events policy is not loaded in the single-document knowledge base.",
+                    "SourceSection": "Annexure A Section 17 (External Reference)",
+                    "SourcePage": 16,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  },
+                  {
+                    "Title": "Out of Scope - Directors and Business Heads Policy",
+                    "RuleId": "RULE_041",
+                    "RecordType": "Rule",
+                    "Topic": "Out of Scope",
+                    "TravelType": "Both",
+                    "JobBandScope": "Directors / Business Heads",
+                    "Keywords": "director,directors,business head,business heads,abmcpl/ghr/2010-56,board director",
+                    "ConditionsJson": "{\"travelType\": \"Both\", \"outOfScope\": true}",
+                    "AnswerText": "This topic is outside the currently loaded policy scope. Section 2.iv states that ABMCPL Directors and Business Heads are governed by 'ABMCPL/GHR/2010-56: Group Travel Policy for ABMCPL Directors and Business Heads', which is referenced on page 5 but is not currently loaded.",
+                    "ShortReasoning": "Referenced external Directors and Business Heads travel policy is not loaded in the single-document knowledge base.",
+                    "SourceSection": "Section 2.iv (External Reference)",
+                    "SourcePage": 5,
+                    "NeedsContext": false,
+                    "FallbackPrompt": "",
+                    "LastReviewedOn": "2026-12-17T05:00:00Z",
+                    "ResolutionStatus": "Answered"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "Initialize_SeedCount": {
+          "runAfter": {
+            "Initialize_Rules": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varSeeded",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Scope_Try": {
+          "actions": {
+            "Check_List_Exists": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "dataset": "https://adityabirla.sharepoint.com/sites/ProjectNirmanTraining",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/lists/getbytitle('ABG Travel Policy FAQ')?$select=Id,Title",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=verbose"
+                  }
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                }
+              }
+            },
+            "Create_List_If_Missing": {
+              "runAfter": {
+                "Check_List_Exists": [
+                  "Failed"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "dataset": "https://adityabirla.sharepoint.com/sites/ProjectNirmanTraining",
+                  "parameters/method": "POST",
+                  "parameters/uri": "_api/web/lists",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=verbose",
+                    "Content-Type": "application/json;odata=verbose"
+                  },
+                  "parameters/body": "{\"__metadata\": {\"type\": \"SP.List\"}, \"AllowContentTypes\": true, \"BaseTemplate\": 100, \"ContentTypesEnabled\": false, \"Description\": \"Normalized FAQ rules, query logs, and error logs for ABG Group Travel Policy (2025-2029).\", \"Title\": \"ABG Travel Policy FAQ\"}"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                }
+              }
+            },
+            "Get_Existing_Fields": {
+              "runAfter": {
+                "Create_List_If_Missing": [
+                  "Succeeded",
+                  "Skipped"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "dataset": "https://adityabirla.sharepoint.com/sites/ProjectNirmanTraining",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/lists/getbytitle('ABG Travel Policy FAQ')/fields?$select=InternalName",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata"
+                  }
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                }
+              }
+            },
+            "Select_Field_Names": {
+              "runAfter": {
+                "Get_Existing_Fields": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Select",
+              "inputs": {
+                "from": "@outputs('Get_Existing_Fields')?['body/value']",
+                "select": "@item()?['InternalName']"
+              }
+            },
+            "Apply_to_each_Column": {
+              "foreach": "@variables('varColumns')",
+              "actions": {
+                "Condition_Column_Missing": {
+                  "actions": {
+                    "Create_Field": {
+                      "runAfter": {},
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "dataset": "https://adityabirla.sharepoint.com/sites/ProjectNirmanTraining",
+                          "parameters/method": "POST",
+                          "parameters/uri": "_api/web/lists/getbytitle('ABG Travel Policy FAQ')/fields",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose",
+                            "Content-Type": "application/json;odata=verbose"
+                          },
+                          "parameters/body": "@string(items('Apply_to_each_Column')?['payload'])"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        }
+                      }
+                    },
+                    "Add_To_DefaultView": {
+                      "runAfter": {
+                        "Create_Field": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "dataset": "https://adityabirla.sharepoint.com/sites/ProjectNirmanTraining",
+                          "parameters/method": "POST",
+                          "parameters/uri": "_api/web/lists/getbytitle('ABG Travel Policy FAQ')/DefaultView/ViewFields/AddViewField('@{items('Apply_to_each_Column')?['internal']}')",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=verbose"
+                          }
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        }
+                      }
+                    }
+                  },
+                  "runAfter": {},
+                  "expression": {
+                    "not": {
+                      "contains": [
+                        "@body('Select_Field_Names')",
+                        "@items('Apply_to_each_Column')?['internal']"
+                      ]
+                    }
+                  },
+                  "type": "If"
+                }
+              },
+              "runAfter": {
+                "Select_Field_Names": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Foreach",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              }
+            },
+            "Apply_to_each_Rule": {
+              "foreach": "@variables('varRules')",
+              "actions": {
+                "Check_Rule_Exists": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "dataset": "https://adityabirla.sharepoint.com/sites/ProjectNirmanTraining",
+                      "parameters/method": "GET",
+                      "parameters/uri": "_api/web/lists/getbytitle('ABG Travel Policy FAQ')/items?$filter=RuleId eq '@{items('Apply_to_each_Rule')?['RuleId']}'&$select=Id&$top=1",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=nometadata"
+                      }
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    }
+                  }
+                },
+                "Condition_Rule_Missing": {
+                  "actions": {
+                    "Create_Rule_Item": {
+                      "runAfter": {},
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "parameters": {
+                          "dataset": "https://adityabirla.sharepoint.com/sites/ProjectNirmanTraining",
+                          "parameters/method": "POST",
+                          "parameters/uri": "_api/web/lists/getbytitle('ABG Travel Policy FAQ')/items",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=nometadata",
+                            "Content-Type": "application/json;odata=nometadata"
+                          },
+                          "parameters/body": "@string(items('Apply_to_each_Rule'))"
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        }
+                      }
+                    },
+                    "Increment_Seeded": {
+                      "runAfter": {
+                        "Create_Rule_Item": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "IncrementVariable",
+                      "inputs": {
+                        "name": "varSeeded",
+                        "value": 1
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Check_Rule_Exists": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@length(coalesce(outputs('Check_Rule_Exists')?['body/value'], json('[]')))",
+                      0
+                    ]
+                  },
+                  "type": "If"
+                }
+              },
+              "runAfter": {
+                "Apply_to_each_Column": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Foreach",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Initialize_SeedCount": [
+              "Succeeded"
+            ]
+          },
+          "type": "Scope"
+        },
+        "Scope_Catch": {
+          "actions": {
+            "Compose_Error": {
+              "runAfter": {},
+              "type": "Compose",
+              "inputs": "@result('Scope_Try')"
+            },
+            "Response_Error": {
+              "runAfter": {
+                "Compose_Error": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Response",
+              "kind": "Http",
+              "inputs": {
+                "statusCode": 500,
+                "body": {
+                  "status": "failed",
+                  "errors": "@outputs('Compose_Error')"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Scope_Try": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope"
+        },
+        "Response_Success": {
+          "runAfter": {
+            "Scope_Try": [
+              "Succeeded"
+            ]
+          },
+          "type": "Response",
+          "kind": "Http",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "status": "ok",
+              "seededCount": "@variables('varSeeded')",
+              "totalRules": 41
+            }
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

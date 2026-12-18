@@ -1,0 +1,85 @@
+name: Deploy Power Automate Solution
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'solution/**'
+      - 'config/**'
+      - '.github/workflows/deploy-solution.yml'
+  workflow_dispatch:
+    inputs:
+      solution_type:
+        description: 'Solution package type to pack and import'
+        required: true
+        default: 'Unmanaged'
+        type: choice
+        options:
+          - Unmanaged
+          - Managed
+
+jobs:
+  pack-and-deploy:
+    name: Pack & Import TravelPolicyQnAAssistant
+    runs-on: windows-latest
+
+    steps:
+      - name: Validate required GitHub secrets
+        shell: pwsh
+        env:
+          PP_ENVIRONMENT_URL: ${{ secrets.PP_ENVIRONMENT_URL }}
+          PP_TENANT_ID: ${{ secrets.PP_TENANT_ID }}
+          PP_CLIENT_ID: ${{ secrets.PP_CLIENT_ID }}
+          PP_CLIENT_SECRET: ${{ secrets.PP_CLIENT_SECRET }}
+        run: |
+          $missing = @()
+          foreach ($k in @('PP_ENVIRONMENT_URL', 'PP_TENANT_ID', 'PP_CLIENT_ID', 'PP_CLIENT_SECRET')) {
+            if ([string]::IsNullOrWhiteSpace((Get-Item "Env:$k").Value)) { $missing += $k }
+          }
+          if ($missing.Count -gt 0) {
+            Write-Error ("Missing GitHub Actions secret(s): " + ($missing -join ', ') + ". Create an Entra ID App Registration (requires Entra admin), add it as an Application User in Power Platform, and set the missing secret(s) in Repository Settings -> Secrets and variables -> Actions.")
+            exit 1
+          }
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Power Platform Tools
+        uses: microsoft/powerplatform-actions/actions-install@v1
+
+      - name: Verify target environment connection
+        uses: microsoft/powerplatform-actions/who-am-i@v1
+        with:
+          environment-url: ${{ secrets.PP_ENVIRONMENT_URL }}
+          app-id: ${{ secrets.PP_CLIENT_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          tenant-id: ${{ secrets.PP_TENANT_ID }}
+
+      - name: Pack solution from source
+        uses: microsoft/powerplatform-actions/pack-solution@v1
+        with:
+          solution-folder: 'solution'
+          solution-file: 'out/TravelPolicyQnAAssistant.zip'
+          solution-type: ${{ inputs.solution_type || 'Unmanaged' }}
+
+      - name: Upload packed solution artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TravelPolicyQnAAssistant-package
+          path: 'out/TravelPolicyQnAAssistant.zip'
+
+      - name: Import solution to target environment
+        uses: microsoft/powerplatform-actions/import-solution@v1
+        with:
+          environment-url: ${{ secrets.PP_ENVIRONMENT_URL }}
+          app-id: ${{ secrets.PP_CLIENT_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          tenant-id: ${{ secrets.PP_TENANT_ID }}
+          solution-file: 'out/TravelPolicyQnAAssistant.zip'
+          use-deployment-settings-file: true
+          deployment-settings-file: 'config/deployment-settings.json'
+          force-overwrite: true
+          publish-changes: true
+          run-asynchronously: true
+          activate-plugins: true

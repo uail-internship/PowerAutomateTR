@@ -1,0 +1,135 @@
+<ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26114.157" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26114.00157">
+  <Entities></Entities>
+  <Roles></Roles>
+  <Workflows>
+    <Workflow WorkflowId="{46f98149-d8f9-f111-a2d0-70a8a598f125}" Name="ABG Travel FAQ - Provision and Seed SharePoint List">
+      <JsonFileName>/Workflows/ABGTravelFAQ-ProvisionandSeedSharePointList-46F98149-D8F9-F111-A2D0-70A8A598F125.json</JsonFileName>
+      <Type>1</Type>
+      <Subprocess>0</Subprocess>
+      <Category>5</Category>
+      <Mode>0</Mode>
+      <Scope>4</Scope>
+      <OnDemand>0</OnDemand>
+      <TriggerOnCreate>0</TriggerOnCreate>
+      <TriggerOnDelete>0</TriggerOnDelete>
+      <AsyncAutodelete>0</AsyncAutodelete>
+      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+      <StateCode>0</StateCode>
+      <StatusCode>1</StatusCode>
+      <RunAs>1</RunAs>
+      <IsTransacted>1</IsTransacted>
+      <IntroducedVersion>1.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+      <BusinessProcessType>0</BusinessProcessType>
+      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
+      <ModernFlowType>0</ModernFlowType>
+      <PrimaryEntity>none</PrimaryEntity>
+      <LocalizedNames>
+        <LocalizedName languagecode="1033" description="ABG Travel FAQ - Provision and Seed SharePoint List" />
+      </LocalizedNames>
+    </Workflow>
+    <Workflow WorkflowId="{9be0df70-d9f9-f111-a2d0-70a8a598f125}" Name="ABG Travel Policy QnA Assistant">
+      <JsonFileName>/Workflows/ABGTravelPolicyQnAAssistant-9BE0DF70-D9F9-F111-A2D0-70A8A598F125.json</JsonFileName>
+      <Type>1</Type>
+      <Subprocess>0</Subprocess>
+      <Category>5</Category>
+      <Mode>0</Mode>
+      <Scope>4</Scope>
+      <OnDemand>0</OnDemand>
+      <TriggerOnCreate>0</TriggerOnCreate>
+      <TriggerOnDelete>0</TriggerOnDelete>
+      <AsyncAutodelete>0</AsyncAutodelete>
+      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+      <StateCode>1</StateCode>
+      <StatusCode>2</StatusCode>
+      <RunAs>1</RunAs>
+      <IsTransacted>1</IsTransacted>
+      <IntroducedVersion>1.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+      <BusinessProcessType>0</BusinessProcessType>
+      <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
+      <ModernFlowType>0</ModernFlowType>
+      <PrimaryEntity>none</PrimaryEntity>
+      <LocalizedNames>
+        <LocalizedName languagecode="1033" description="ABG Travel Policy QnA Assistant" />
+      </LocalizedNames>
+    </Workflow>
+  </Workflows>
+  <FieldSecurityProfiles></FieldSecurityProfiles>
+  <Templates />
+  <EntityMaps />
+  <EntityRelationships />
+  <OrganizationSettings />
+  <optionsets />
+  <CustomControls />
+  <EntityDataProviders />
+  <AIModels>
+    <AIModel>
+      <msdyn_aimodelid>{0e3fdd5a-06f2-4070-b883-fd5e27dc3616}</msdyn_aimodelid>
+      <msdyn_name>Extract information from a document or image 17/12/2026, 3:18:52 pm</msdyn_name>
+      <msdyn_templateid>{edfdb190-3791-45d8-9a6c-8f90a37c278a}</msdyn_templateid>
+      <statecode>1</statecode>
+      <statuscode>1</statuscode>
+      <IsCustomizable>1</IsCustomizable>
+      <msdyn_activerunconfigurationid>{13d2fd3b-fce8-48f8-9730-3ccfcce8d250}</msdyn_activerunconfigurationid>
+      <AIConfigurations>
+        <AIConfiguration>
+          <msdyn_aiconfigurationid>{13d2fd3b-fce8-48f8-9730-3ccfcce8d250}</msdyn_aiconfigurationid>
+          <msdyn_customconfiguration>{"version":"GptDynamicPrompt-2","prompt":[{"type":"literal","text":"Extract the specified entities from the provided "},{"type":"inputVariable","id":"document"},{"type":"literal","text":" with precision, paying special attention to preserving currency values. Flatten the hierarchy of entities, listing them at the same level in the output. Normalize entities to their respective data types, such as strings for text, numbers for quantities, and ISO 8601 format for dates. For currency values, include the numerical amount and the currency symbol or code to maintain the value's context. Adapt to multilingual content, accurately extract quantities with units, and ensure the integrity of cross-referenced data. For each entity, especially currency, ensure that the JSON output accurately reflects the value with its currency symbol or code, and represents other data types appropriately."}],"definitions":{"inputs":[{"id":"document","text":"document","type":"document"}],"formulas":[],"data":[],"output":{"formats":["text"]}},"modelParameters":{"modelType":"gpt-6-luna","gptParameters":{"temperature":1}},"settings":{"recordRetrievalLimit":30,"shouldPreserveRecordLinks":null,"runtime":null},"code":""}</msdyn_customconfiguration>
+          <msdyn_majoriterationnumber>1</msdyn_majoriterationnumber>
+          <msdyn_minoriterationnumber>0</msdyn_minoriterationnumber>
+          <msdyn_name>0e3fdd5a-06f2-4070-b883-fd5e27dc3616_12/17/2026 9:51:42 AM</msdyn_name>
+          <msdyn_modelrundataspecification>H4sIAAAAAAAACpWRzQrCMBCEX0X2nIsgHnqrWsGLhSre02TVSJuEZAMW8d1N/SliK2hOCTM737C5wMaiWBpXc9qh88poSMYMVtoGKoyhTJOiBpILLJS3FW/WvEZIABikRE6VgdC3sjQi1Khp0LptbHvLyxMKiu+fU0vucTrJtDASZd/fQRnklmJ5XkGy55XHjjm7J2xiqD7ANR4GXEr1MM+NJjwPdE57lncCufAdEI2B/t3ecIvtA/wEvRAM9korfyyQ+/a7PqeWd3X0lHvjseINNRDNgfYBAAA=</msdyn_modelrundataspecification>
+          <msdyn_type>190690001</msdyn_type>
+          <msdyn_aimodelid>{0e3fdd5a-06f2-4070-b883-fd5e27dc3616}</msdyn_aimodelid>
+          <msdyn_trainedmodelaiconfigurationpareid>{4076f171-fff9-f111-a2d0-70a8a598f125}</msdyn_trainedmodelaiconfigurationpareid>
+          <statecode>2</statecode>
+          <statuscode>7</statuscode>
+          <IsCustomizable>1</IsCustomizable>
+          <msdyn_templateversion>1</msdyn_templateversion>
+        </AIConfiguration>
+        <AIConfiguration>
+          <msdyn_aiconfigurationid>{4076f171-fff9-f111-a2d0-70a8a598f125}</msdyn_aiconfigurationid>
+          <msdyn_majoriterationnumber>1</msdyn_majoriterationnumber>
+          <msdyn_minoriterationnumber>0</msdyn_minoriterationnumber>
+          <msdyn_modeldata>46ec0477-a97d-40f3-b3b3-74057f7c0e40</msdyn_modeldata>
+          <msdyn_name>0e3fdd5a-06f2-4070-b883-fd5e27dc3616_Training_12/17/2026 9:51:42 AM</msdyn_name>
+          <msdyn_modelrundataspecification>
+        {
+          "schemaVersion": 2,
+          "input": {},
+          "output": {}
+        }
+      </msdyn_modelrundataspecification>
+          <msdyn_type>190690000</msdyn_type>
+          <msdyn_aimodelid>{0e3fdd5a-06f2-4070-b883-fd5e27dc3616}</msdyn_aimodelid>
+          <statecode>2</statecode>
+          <statuscode>6</statuscode>
+          <IsCustomizable>1</IsCustomizable>
+          <msdyn_templateversion>1</msdyn_templateversion>
+        </AIConfiguration>
+      </AIConfigurations>
+    </AIModel>
+  </AIModels>
+  <connectionreferences>
+    <connectionreference connectionreferencelogicalname="new_sharedsharepointonline_6b3d3">
+      <connectionreferencedisplayname>SharePoint Cr28abf-6b3d3</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_sharepointonline</connectorid>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="new_sharedteams_5c711">
+      <connectionreferencedisplayname>Microsoft Teams</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_teams</connectorid>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+  </connectionreferences>
+  <Languages>
+    <Language>1033</Language>
+  </Languages>
+</ImportExportXml>

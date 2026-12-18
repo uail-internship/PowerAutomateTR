@@ -1,0 +1,15 @@
+{
+  "EnvironmentVariables": [],
+  "ConnectionReferences": [
+    {
+      "LogicalName": "new_sharedsharepointonline_6b3d3",
+      "ConnectionId": "shared-sharepointonl-3357556a-607e-4325-b38c-61011d3dbca8",
+      "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+    },
+    {
+      "LogicalName": "new_sharedteams_5c711",
+      "ConnectionId": "shared-teams-3ae505cd-47da-47c2-aa42-87d4796c186a",
+      "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+    }
+  ]
+}
