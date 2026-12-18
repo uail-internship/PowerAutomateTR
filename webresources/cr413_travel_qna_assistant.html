@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABG Travel Policy QnA Assistant</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-muted: #f0f4fa;
+      --border: #dfe4ee;
+      --text: #1b2430;
+      --muted: #5a6678;
+      --primary: #0f6cbd;
+      --primary-hover: #115ea3;
+      --primary-soft: #ebf3fc;
+      --accent: #b5121b;
+      --success: #107c10;
+      --success-bg: #dff6dd;
+      --warn: #8a5300;
+      --warn-bg: #fff4ce;
+      --shadow: 0 2px 8px rgba(15, 30, 60, 0.06);
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 20px 40px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, #0f3e72 0%, #0f6cbd 100%);
+      color: #fff;
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .header p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 108, 189, 0.15);
+    }
+    .ask-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    .ask-input-wrap { flex: 1 1 320px; }
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: var(--surface-muted); color: var(--text); border: 1px solid var(--border); }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .answer-box {
+      border-left: 4px solid var(--primary);
+      padding-left: 14px;
+    }
+    .answer-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .answer-text {
+      font-size: 14.5px;
+      margin: 8px 0 12px;
+      white-space: pre-wrap;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      background: var(--surface-muted);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .meta-grid strong { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .clarify-banner {
+      background: var(--warn-bg);
+      border: 1px solid #f0d78c;
+      color: #5c3a00;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .rule-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .rule-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rule-card h4 { margin: 0; font-size: 14.5px; }
+    .rule-card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .status-line { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--surface-muted); }
+    .hidden { display: none; }
+    .footer-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="header">
+      <div>
+        <h1>ABG Travel Policy QnA Assistant</h1>
+        <p>Group Travel Policy (ABMCPL / GHR / CORP ADMIN / 2025 &bull; Valid till March 2029)</p>
+      </div>
+      <div class="header-meta">
+        <span id="userLabel">Loading user...</span>
+        <span>&bull;</span>
+        <span id="ruleCountBadge">Loading rules...</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="ask">Ask Assistant</button>
+      <button class="tab-btn" data-tab="browse">Browse Policy Rules</button>
+      <button class="tab-btn" data-tab="logs">Recent Query Logs</button>
+    </div>
+
+    <!-- ASK TAB -->
+    <div id="tab-ask">
+      <div class="card">
+        <div class="filters">
+          <div>
+            <label for="topicSelect">Topic</label>
+            <select id="topicSelect">
+              <option value="All Topics (Auto-detect)">All Topics (Auto-detect)</option>
+              <option value="Domestic Travel">Domestic Travel</option>
+              <option value="International Travel">International Travel</option>
+              <option value="Accommodation">Accommodation</option>
+              <option value="Meals">Meals</option>
+              <option value="Claims and Reimbursements">Claims and Reimbursements</option>
+              <option value="Forex Visa Insurance">Forex Visa Insurance</option>
+              <option value="Safety and Travel Guidelines">Safety and Travel Guidelines</option>
+              <option value="Policy Scope and Applicability">Policy Scope and Applicability</option>
+            </select>
+          </div>
+          <div>
+            <label for="travelTypeSelect">Travel Type</label>
+            <select id="travelTypeSelect">
+              <option value="Not sure">Not sure (Auto-detect)</option>
+              <option value="Domestic">Domestic</option>
+              <option value="International">International</option>
+            </select>
+          </div>
+          <div>
+            <label for="jobBandSelect">Job Band</label>
+            <select id="jobBandSelect">
+              <option value="Not specified">Not specified</option>
+              <option value="JB 1-2">JB 1 - JB 2</option>
+              <option value="JB 3-5">JB 3 - JB 5</option>
+              <option value="JB 6-7">JB 6 - JB 7</option>
+              <option value="JB 8-9">JB 8 - JB 9</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ask-row">
+          <div class="ask-input-wrap">
+            <label for="questionInput">Your Travel Policy Question</label>
+            <textarea id="questionInput" placeholder="e.g., What is the domestic hotel tariff limit for JB 6 in Mumbai?"></textarea>
+          </div>
+          <div>
+            <button id="askBtn" class="btn btn-primary">Ask Policy Assistant</button>
+          </div>
+        </div>
+
+        <div class="chips">
+          <span class="chip" data-q="What is the domestic hotel tariff limit for JB 6?" data-tt="Domestic" data-jb="JB 6-7">Domestic hotel limit (JB 6)</span>
+          <span class="chip" data-q="What flight class am I eligible for on international travel over 6 hours?" data-tt="International" data-jb="JB 6-7">International flight class</span>
+          <span class="chip" data-q="What is the meal allowance and per diem policy?" data-tt="Not sure" data-jb="Not specified">Meal &amp; per diem limits</span>
+          <span class="chip" data-q="How do I arrange forex, visa, and travel insurance?" data-tt="International" data-jb="Not specified">Forex, visa &amp; insurance</span>
+          <span class="chip" data-q="Within how many days must travel claims be submitted?" data-tt="Not sure" data-jb="Not specified">Claim submission timeline</span>
+        </div>
+        <div id="askStatus" class="status-line"></div>
+      </div>
+
+      <div id="resultCard" class="card hidden"></div>
+    </div>
+
+    <!-- BROWSE TAB -->
+    <div id="tab-browse" class="hidden">
+      <div class="card">
+        <div class="filters">
+          <div>
+            <label for="browseSearch">Search Rules</label>
+            <input type="text" id="browseSearch" placeholder="Filter by title, keyword, section, or answer..." />
+          </div>
+          <div>
+            <label for="browseTopic">Topic</label>
+            <select id="browseTopic">
+              <option value="ALL">All Topics</option>
+            </select>
+          </div>
+          <div>
+            <label for="browseTravelType">Travel Type</label>
+            <select id="browseTravelType">
+              <option value="ALL">All Travel Types</option>
+            </select>
+          </div>
+        </div>
+        <div id="browseCount" class="status-line"></div>
+      </div>
+      <div id="rulesGrid" class="rule-list"></div>
+    </div>
+
+    <!-- LOGS TAB -->
+    <div id="tab-logs" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong>Recent Query &amp; Error Logs</strong>
+          <button id="refreshLogsBtn" class="btn btn-secondary">Refresh</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>User</th>
+                <th>Question</th>
+                <th>Matched Rule</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="logsBody">
+              <tr><td colspan="5">Open this tab to load logs...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      For policy exceptions or escalations, contact Corporate Administration (corporate.admin@adityabirla.com) or GCOE - Rewards &amp; Benefits (abg.rewardspolicy@adityabirla.com).
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const RECORD_TYPE = { Rule: 420230000, QueryLog: 420230001, ErrorLog: 420230002 };
+      const RESOLUTION = { Answered: 420230000, ClarificationNeeded: 420230001, NotFound: 420230002, OutOfScope: 420230003, Error: 420230004 };
+      const TOPIC_VALUES = {
+        "Domestic Travel": 420230000,
+        "International Travel": 420230001,
+        "Accommodation": 420230002,
+        "Meals": 420230003,
+        "Claims and Reimbursements": 420230004,
+        "Forex Visa Insurance": 420230005,
+        "Safety and Travel Guidelines": 420230006,
+        "Policy Scope and Applicability": 420230007,
+        "Out of Scope": 420230008
+      };
+      const TRAVEL_TYPE_VALUES = {
+        "Domestic": 420230000,
+        "International": 420230001,
+        "Both": 420230002,
+        "Not sure": 420230003,
+        "General": 420230004
+      };
+
+      const TOPIC_LABELS = Object.fromEntries(Object.entries(TOPIC_VALUES).map(([k, v]) => [v, k]));
+      const TRAVEL_LABELS = Object.fromEntries(Object.entries(TRAVEL_TYPE_VALUES).map(([k, v]) => [v, k]));
+      const RES_LABELS = Object.fromEntries(Object.entries(RESOLUTION).map(([k, v]) => [v, k]));
+
+      let allRules = [];
+      let currentUserEmail = "omkar.s@adityabirla.com";
+      let xrmRef = null;
+
+      function getXrm() {
+        if (xrmRef) return xrmRef;
+        if (window.Xrm && window.Xrm.WebApi) xrmRef = window.Xrm;
+        else if (window.parent && window.parent.Xrm && window.parent.Xrm.WebApi) xrmRef = window.parent.Xrm;
+        return xrmRef;
+      }
+
+      async function dvGet(query) {
+        const xrm = getXrm();
+        if (xrm) {
+          return await xrm.WebApi.retrieveMultipleRecords("cr413_travelpolicyfaq", query);
+        }
+        const resp = await fetch(`/api/data/v9.2/cr413_travelpolicyfaqs${query}`, {
+          headers: { "OData-MaxVersion": "4.0", "OData-Version": "4.0", "Accept": "application/json" }
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        return { entities: data.value || [] };
+      }
+
+      async function dvCreate(record) {
+        const xrm = getXrm();
+        if (xrm) {
+          return await xrm.WebApi.createRecord("cr413_travelpolicyfaq", record);
+        }
+        const resp = await fetch("/api/data/v9.2/cr413_travelpolicyfaqs", {
+          method: "POST",
+          headers: { "OData-MaxVersion": "4.0", "OData-Version": "4.0", "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(record)
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return await resp.json().catch(() => ({}));
+      }
+
+      function inferTravelType(qLower, selected) {
+        if (selected && selected !== "Not sure") return selected;
+        if (/\b(international|abroad|overseas|visa|forex|passport|uk|usa|europe|dubai|singapore)\b/.test(qLower)) return "International";
+        if (/\b(domestic|india|train|rail|shatabdi|rajdhani|cab|auto|tier|mumbai|delhi|bangalore)\b/.test(qLower)) return "Domestic";
+        return "Not sure";
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function scoreRules(question, topic, travelType, jobBand) {
+        const qNorm = question.toLowerCase().trim();
+        const effTravel = inferTravelType(qNorm, travelType);
+        const jbPrefix = jobBand !== "Not specified" ? jobBand.slice(0, 4).toLowerCase() : "";
+
+        let best = null;
+        let bestScore = 0;
+
+        for (const r of allRules) {
+          const keywords = (r.cr413_keywords || "").toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
+          const hits = keywords.filter(kw => qNorm.includes(kw));
+          if (hits.length === 0) continue;
+
+          const rTopic = TOPIC_LABELS[r.cr413_topic] || "";
+          const rTravel = TRAVEL_LABELS[r.cr413_traveltype] || "";
+          const rBand = (r.cr413_jobbandscope || "").toLowerCase();
+
+          let score = hits.length * 3;
+          if (topic !== "All Topics (Auto-detect)" && rTopic === topic) score += 2;
+          if (effTravel !== "Not sure") {
+            if (rTravel === effTravel) score += 3;
+            else if (rTravel !== "Both" && rTravel !== "General") score -= 2;
+          }
+          if (jbPrefix && rBand.includes(jbPrefix)) score += 4;
+          if (rTopic === "Out of Scope") score += 2;
+
+          if (score > bestScore) {
+            bestScore = score;
+            best = { rule: r, score, hits, effTravel };
+          }
+        }
+        return best;
+      }
+
+      function openRecord(id) {
+        const xrm = getXrm();
+        if (xrm && xrm.Navigation) {
+          xrm.Navigation.openForm({ entityName: "cr413_travelpolicyfaq", entityId: id });
+        }
+      }
+
+      async function handleAsk() {
+        const q = document.getElementById("questionInput").value.trim();
+        const topic = document.getElementById("topicSelect").value;
+        const travelType = document.getElementById("travelTypeSelect").value;
+        const jobBand = document.getElementById("jobBandSelect").value;
+        const statusEl = document.getElementById("askStatus");
+        const resultCard = document.getElementById("resultCard");
+
+        if (!q) {
+          statusEl.textContent = "Please enter a travel policy question.";
+          return;
+        }
+
+        const btn = document.getElementById("askBtn");
+        btn.disabled = true;
+        statusEl.textContent = "Searching policy rules and logging query...";
+
+        try {
+          const match = scoreRules(q, topic, travelType, jobBand);
+          resultCard.classList.remove("hidden");
+
+          if (!match) {
+            resultCard.innerHTML = `
+              <div class="answer-box">
+                <span class="badge badge-warn">Not Found in Policy FAQ</span>
+                <h3 class="answer-title">No exact policy rule matched your query</h3>
+                <p class="answer-text">Suggested topics: Domestic Travel, International Travel, Accommodation, Meals, Claims and Reimbursements, Forex Visa Insurance, Safety and Travel Guidelines.\n\nFor uncovered questions, contact Corporate Administration (corporate.admin@adityabirla.com) or GCOE - Rewards &amp; Benefits (abg.rewardspolicy@adityabirla.com).</p>
+              </div>
+            `;
+            await dvCreate({
+              cr413_title: `NotFound: ${q.slice(0, 60)}`,
+              cr413_recordtype: RECORD_TYPE.QueryLog,
+              cr413_questiontext: q,
+              cr413_answertext: "No matching rule found.",
+              cr413_resolutionstatus: RESOLUTION.NotFound,
+              cr413_useremail: currentUserEmail,
+              cr413_traveltype: TRAVEL_TYPE_VALUES[inferTravelType(q.toLowerCase(), travelType)] || TRAVEL_TYPE_VALUES["Not sure"],
+              cr413_jobbandscope: jobBand,
+              cr413_lastreviewedon: new Date().toISOString()
+            });
+            statusEl.textContent = "Query logged to Dataverse (NotFound).";
+            return;
+          }
+
+          const r = match.rule;
+          const rTopic = TOPIC_LABELS[r.cr413_topic] || "General";
+          const rTravel = TRAVEL_LABELS[r.cr413_traveltype] || "General";
+          const needsClarify = Boolean(r.cr413_needscontext) && (match.effTravel === "Not sure" || jobBand === "Not specified");
+          const statusVal = rTopic === "Out of Scope"
+            ? RESOLUTION.OutOfScope
+            : (needsClarify ? RESOLUTION.ClarificationNeeded : RESOLUTION.Answered);
+
+          const clarifyHtml = needsClarify
+            ? `<div class="clarify-banner"><strong>Optional Context Tip:</strong> ${escapeHtml(r.cr413_fallbackprompt || "Select your Travel Type and Job Band above for more specific entitlement limits.")}</div>`
+            : "";
+
+          resultCard.innerHTML = `
+            ${clarifyHtml}
+            <div class="answer-box">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                <span class="badge badge-success">${escapeHtml(r.cr413_ruleid)}</span>
+                <span class="badge">${escapeHtml(rTopic)}</span>
+                <span class="badge">${escapeHtml(rTravel)}</span>
+                ${r.cr413_jobbandscope ? `<span class="badge">Band: ${escapeHtml(r.cr413_jobbandscope)}</span>` : ""}
+              </div>
+              <h3 class="answer-title">${escapeHtml(r.cr413_title)}</h3>
+              <div class="answer-text">${escapeHtml(r.cr413_answertext)}</div>
+              <div class="meta-grid">
+                <div><strong>Reasoning</strong>${escapeHtml(r.cr413_shortreasoning || "—")}</div>
+                <div><strong>Policy Citation</strong>${escapeHtml(r.cr413_sourcesection || "—")} (Page ${escapeHtml(r.cr413_sourcepage ?? "—")})</div>
+                <div><strong>Matched Keywords</strong>${escapeHtml(match.hits.join(", "))} (Score: ${match.score})</div>
+              </div>
+              <div style="margin-top:12px;">
+                <button class="btn btn-secondary" id="openRuleBtn">Open Rule Record in Power Apps</button>
+              </div>
+            </div>
+          `;
+          document.getElementById("openRuleBtn").addEventListener("click", () => openRecord(r.cr413_travelpolicyfaqid));
+
+          await dvCreate({
+            cr413_title: `Query: ${q.slice(0, 60)}`,
+            cr413_recordtype: RECORD_TYPE.QueryLog,
+            cr413_questiontext: q,
+            cr413_matchedruleid: r.cr413_ruleid || "",
+            cr413_answertext: (r.cr413_answertext || "").slice(0, 7500),
+            cr413_topic: r.cr413_topic,
+            cr413_traveltype: TRAVEL_TYPE_VALUES[match.effTravel] || r.cr413_traveltype,
+            cr413_jobbandscope: jobBand,
+            cr413_resolutionstatus: statusVal,
+            cr413_useremail: currentUserEmail,
+            cr413_lastreviewedon: new Date().toISOString()
+          });
+          statusEl.textContent = `Matched ${r.cr413_ruleid} and logged query to Dataverse.`;
+        } catch (err) {
+          statusEl.textContent = `Error: ${err.message}`;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function renderBrowse() {
+        const q = document.getElementById("browseSearch").value.toLowerCase().trim();
+        const topicF = document.getElementById("browseTopic").value;
+        const travelF = document.getElementById("browseTravelType").value;
+
+        const filtered = allRules.filter(r => {
+          const rTopic = TOPIC_LABELS[r.cr413_topic] || "";
+          const rTravel = TRAVEL_LABELS[r.cr413_traveltype] || "";
+          if (topicF !== "ALL" && rTopic !== topicF) return false;
+          if (travelF !== "ALL" && rTravel !== travelF) return false;
+          if (!q) return true;
+          const hay = `${r.cr413_ruleid} ${r.cr413_title} ${r.cr413_keywords} ${r.cr413_answertext} ${r.cr413_sourcesection}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        document.getElementById("browseCount").textContent = `Showing ${filtered.length} of ${allRules.length} policy rules`;
+        const grid = document.getElementById("rulesGrid");
+        grid.innerHTML = filtered.map(r => {
+          const rTopic = TOPIC_LABELS[r.cr413_topic] || "";
+          const rTravel = TRAVEL_LABELS[r.cr413_traveltype] || "";
+          return `
+            <div class="rule-card">
+              <div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                  <span class="badge">${escapeHtml(r.cr413_ruleid)}</span>
+                  <span class="badge">${escapeHtml(rTopic)}</span>
+                  <span class="badge">${escapeHtml(rTravel)}</span>
+                </div>
+                <h4>${escapeHtml(r.cr413_title)}</h4>
+                <p style="margin-top:6px;color:#1b2430;">${escapeHtml(r.cr413_answertext)}</p>
+              </div>
+              <div>
+                <p style="font-size:11.5px;">${escapeHtml(r.cr413_sourcesection)} &bull; Page ${escapeHtml(r.cr413_sourcepage ?? "—")} &bull; Band: ${escapeHtml(r.cr413_jobbandscope || "All")}</p>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      async function loadLogs() {
+        const tbody = document.getElementById("logsBody");
+        tbody.innerHTML = `<tr><td colspan="5">Loading logs...</td></tr>`;
+        try {
+          const res = await dvGet(`?$filter=cr413_recordtype ne ${RECORD_TYPE.Rule}&$orderby=createdon desc&$top=25&$select=cr413_travelpolicyfaqid,cr413_title,cr413_questiontext,cr413_matchedruleid,cr413_resolutionstatus,cr413_useremail,createdon`);
+          const rows = res.entities || [];
+          if (rows.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5">No query logs recorded yet. Ask a question on the Ask Assistant tab!</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = rows.map(row => `
+            <tr>
+              <td>${escapeHtml((row.createdon || "").replace("T", " ").slice(0, 19))}</td>
+              <td>${escapeHtml(row.cr413_useremail || "—")}</td>
+              <td>${escapeHtml(row.cr413_questiontext || row.cr413_title)}</td>
+              <td>${escapeHtml(row.cr413_matchedruleid || "—")}</td>
+              <td><span class="badge">${escapeHtml(RES_LABELS[row.cr413_resolutionstatus] || "Logged")}</span></td>
+            </tr>
+          `).join("");
+        } catch (err) {
+          tbody.innerHTML = `<tr><td colspan="5">Failed to load logs: ${escapeHtml(err.message)}</td></tr>`;
+        }
+      }
+
+      async function init() {
+        try {
+          const xrm = getXrm();
+          if (xrm && xrm.Utility && xrm.Utility.getGlobalContext) {
+            const ctx = xrm.Utility.getGlobalContext();
+            if (ctx.userSettings && ctx.userSettings.userName) {
+              currentUserEmail = ctx.userSettings.userName;
+            }
+          }
+        } catch {}
+        document.getElementById("userLabel").textContent = currentUserEmail;
+
+        try {
+          const res = await dvGet(`?$filter=cr413_recordtype eq ${RECORD_TYPE.Rule}&$orderby=cr413_ruleid asc&$top=200&$select=cr413_travelpolicyfaqid,cr413_title,cr413_ruleid,cr413_topic,cr413_traveltype,cr413_jobbandscope,cr413_keywords,cr413_answertext,cr413_shortreasoning,cr413_sourcesection,cr413_sourcepage,cr413_needscontext,cr413_fallbackprompt`);
+          allRules = res.entities || [];
+          document.getElementById("ruleCountBadge").textContent = `${allRules.length} Policy Rules`;
+
+          const topicSel = document.getElementById("browseTopic");
+          Object.keys(TOPIC_VALUES).forEach(t => {
+            const opt = document.createElement("option");
+            opt.value = t;
+            opt.textContent = t;
+            topicSel.appendChild(opt);
+          });
+          const travelSel = document.getElementById("browseTravelType");
+          Object.keys(TRAVEL_TYPE_VALUES).forEach(t => {
+            const opt = document.createElement("option");
+            opt.value = t;
+            opt.textContent = t;
+            travelSel.appendChild(opt);
+          });
+          renderBrowse();
+        } catch (err) {
+          document.getElementById("ruleCountBadge").textContent = "Rule load error";
+          document.getElementById("askStatus").textContent = `Could not load Dataverse rules: ${err.message}`;
+        }
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const target = btn.dataset.tab;
+          ["ask", "browse", "logs"].forEach(t => {
+            document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
+          });
+          if (target === "logs") loadLogs();
+        });
+      });
+
+      document.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          document.getElementById("questionInput").value = chip.dataset.q;
+          document.getElementById("travelTypeSelect").value = chip.dataset.tt;
+          document.getElementById("jobBandSelect").value = chip.dataset.jb;
+          handleAsk();
+        });
+      });
+
+      document.getElementById("askBtn").addEventListener("click", handleAsk);
+      document.getElementById("questionInput").addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleAsk();
+        }
+      });
+      document.getElementById("browseSearch").addEventListener("input", renderBrowse);
+      document.getElementById("browseTopic").addEventListener("change", renderBrowse);
+      document.getElementById("browseTravelType").addEventListener("change", renderBrowse);
+      document.getElementById("refreshLogsBtn").addEventListener("click", loadLogs);
+
+      init();
+    })();
+  </script>
+</body>
+</html>

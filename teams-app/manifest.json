@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "1.0.0",
+  "id": "f4059d62-b5fa-f111-a2d0-70a8a598f5ea",
+  "packageName": "com.adityabirla.abgtravelpolicyqna",
+  "developer": {
+    "name": "Aditya Birla Group",
+    "websiteUrl": "https://org20dff27c.crm8.dynamics.com",
+    "privacyUrl": "https://www.adityabirla.com/privacy-policy",
+    "termsOfUseUrl": "https://www.adityabirla.com/terms-and-conditions"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "ABG Travel QnA",
+    "full": "ABG Travel Policy QnA Assistant"
+  },
+  "description": {
+    "short": "ABG Group Travel Policy (2025-2029) QnA Assistant",
+    "full": "Interactive Power Apps QnA Assistant and Policy Rule Explorer for the ABG Group Travel Policy (ABMCPL / GHR / CORP ADMIN / 2025), backed by Dataverse."
+  },
+  "accentColor": "#0F6CBD",
+  "staticTabs": [
+    {
+      "entityId": "abgTravelPolicyQnA",
+      "name": "Travel Policy QnA",
+      "contentUrl": "https://apps.powerapps.com/play/e/239583a9-f6ea-e27f-a613-5237073971d6/app/f4059d62-b5fa-f111-a2d0-70a8a598f5ea?tenantId=f87a5f5e-f97e-4aec-bab8-6e4187ef4f1c&source=teamstab",
+      "websiteUrl": "https://apps.powerapps.com/play/e/239583a9-f6ea-e27f-a613-5237073971d6/app/f4059d62-b5fa-f111-a2d0-70a8a598f5ea?tenantId=f87a5f5e-f97e-4aec-bab8-6e4187ef4f1c",
+      "scopes": [
+        "personal"
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "apps.powerapps.com",
+    "*.powerapps.com",
+    "org20dff27c.crm8.dynamics.com",
+    "*.crm8.dynamics.com"
+  ]
+}
