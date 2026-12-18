@@ -5,7 +5,7 @@
       <LocalizedName description="Travel Policy QnA Assistant Omkar" languagecode="1033" />
     </LocalizedNames>
     <Descriptions />
-    <Version>1.0.0.1</Version>
+    <Version>1.0.0.2</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>Cr78cd4</UniqueName>
@@ -77,10 +77,27 @@
       </Addresses>
     </Publisher>
     <RootComponents>
+      <RootComponent type="1" schemaName="cr413_travelpolicyfaq" behavior="0" />
       <RootComponent type="29" id="{46f98149-d8f9-f111-a2d0-70a8a598f125}" behavior="0" />
       <RootComponent type="29" id="{9be0df70-d9f9-f111-a2d0-70a8a598f125}" behavior="0" />
+      <RootComponent type="61" schemaName="cr413_travel_qna_assistant.html" behavior="0" />
+      <RootComponent type="62" schemaName="cr413_TravelPolicyQnASiteMap" behavior="0" />
+      <RootComponent type="80" schemaName="cr413_TravelPolicyQnAAssistant" behavior="0" />
       <RootComponent type="401" id="{0e3fdd5a-06f2-4070-b883-fd5e27dc3616}" behavior="0" />
     </RootComponents>
-    <MissingDependencies />
+    <MissingDependencies>
+      <MissingDependency>
+        <Required type="61" schemaName="GearGeneral.svg" displayName="GearGeneral.svg" solution="PowerPlatformEnvironmentSettings (2.2.3587.1)">
+          <package appName="PowerPlatformEnvironmentSettingsApp" version="2.2.3587.1">PowerPlatformEnvironmentSettingsApp_Anchor (2.2.3587.1)</package>
+        </Required>
+        <Dependent type="80" schemaName="cr413_TravelPolicyQnAAssistant" displayName="ABG Travel Policy QnA Assistant" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="SettingDefinition" displayName="AppChannel" solution="msdyn_AppFrameworkInfraExtensions (1.0.0.28)" id.uniquename="AppChannel">
+          <package appName="PowerAppsAppFramework Package" version="1.0.0.30">PowerAppsAppFramework_Anchor (1.0.0.30)</package>
+        </Required>
+        <Dependent type="AppSetting" displayName="parentappmoduleid.uniquename=cr413_TravelPolicyQnAAssistant,settingdefinitionid.uniquename=AppChannel" id.parentappmoduleid.uniquename="cr413_TravelPolicyQnAAssistant" id.settingdefinitionid.uniquename="AppChannel" />
+      </MissingDependency>
+    </MissingDependencies>
   </SolutionManifest>
 </ImportExportXml>
