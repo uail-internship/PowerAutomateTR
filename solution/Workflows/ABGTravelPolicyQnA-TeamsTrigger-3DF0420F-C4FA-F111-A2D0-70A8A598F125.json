@@ -515,16 +515,18 @@
                   },
                   "type": "OpenApiConnection",
                   "inputs": {
-                    "parameters": {
-                      "poster": "Flow bot",
-                      "location": "Chat with Flow bot",
-                      "body/recipient": "@{variables('varUserEmail')}",
-                      "body/messageBody": "@{string(outputs('Compose_Error_Card_Early'))}"
-                    },
                     "host": {
                       "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
                       "connectionName": "shared_teams",
-                      "operationId": "PostCardToConversation"
+                      "operationId": "ReplyWithCardToConversation"
+                    },
+                    "parameters": {
+                      "poster": "Flow bot",
+                      "location": "Channel",
+                      "body/recipient/groupId": "@coalesce(outputs('Get_message_details')?['body/channelIdentity/teamId'], '422ac08a-4434-4bda-b011-a68ec2fb9566')",
+                      "body/recipient/channelId": "@coalesce(outputs('Get_message_details')?['body/channelIdentity/channelId'], '19:s3ejdrIxuv4ltla0UM5P8CWGyejFbo3WqmKL3IeTK9g1@thread.tacv2')",
+                      "body/messageBody": "@{string(outputs('Compose_Error_Card_Early'))}",
+                      "body/parentMessageId": "@coalesce(outputs('Get_message_details')?['body/replyToId'], outputs('Get_message_details')?['body/id'])"
                     }
                   }
                 },
@@ -886,8 +888,8 @@
                   },
                   "expression": {
                     "equals": [
-                      "@variables('varSkipEntryCard')",
-                      false
+                      1,
+                      0
                     ]
                   },
                   "type": "If"
@@ -1015,7 +1017,7 @@
                             }
                           },
                           "runAfter": {
-                            "Set_Effective_TravelType": [
+                            "AutoDetect_JobBand": [
                               "Succeeded"
                             ]
                           },
@@ -1392,74 +1394,24 @@
                             }
                           },
                           "expression": {
-                            "and": [
-                              {
-                                "equals": [
-                                  "@variables('varClarified')",
-                                  false
-                                ]
-                              },
-                              {
-                                "greater": [
-                                  "@variables('varBestScore')",
-                                  0
-                                ]
-                              },
-                              {
-                                "equals": [
-                                  "@coalesce(variables('varBestRule')?['NeedsContext'], false)",
-                                  true
-                                ]
-                              },
-                              {
-                                "or": [
-                                  {
-                                    "equals": [
-                                      "@variables('varEffectiveTravelType')",
-                                      "Not sure"
-                                    ]
-                                  },
-                                  {
-                                    "and": [
-                                      {
-                                        "equals": [
-                                          "@variables('varJobBand')",
-                                          "Not specified"
-                                        ]
-                                      },
-                                      {
-                                        "not": {
-                                          "equals": [
-                                            "@coalesce(variables('varBestRule')?['JobBandScope'], 'All')",
-                                            "All"
-                                          ]
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "and": [
-                                      {
-                                        "equals": [
-                                          "@coalesce(variables('varBestRule')?['RuleId'], '')",
-                                          "RULE_024"
-                                        ]
-                                      },
-                                      {
-                                        "not": {
-                                          "contains": [
-                                            "@outputs('Compose_Question_Norm')",
-                                            "day"
-                                          ]
-                                        }
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
+                            "equals": [
+                              1,
+                              0
                             ]
                           },
                           "type": "If"
+                        },
+                        "AutoDetect_JobBand": {
+                          "runAfter": {
+                            "Set_Effective_TravelType": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varJobBand",
+                            "value": "@if(or(contains(outputs('Compose_Question_Norm'), 'jb 8'), contains(outputs('Compose_Question_Norm'), 'jb8'), contains(outputs('Compose_Question_Norm'), 'jb 9'), contains(outputs('Compose_Question_Norm'), 'jb9')), 'JB 8-9', if(or(contains(outputs('Compose_Question_Norm'), 'jb 6'), contains(outputs('Compose_Question_Norm'), 'jb6'), contains(outputs('Compose_Question_Norm'), 'jb 7'), contains(outputs('Compose_Question_Norm'), 'jb7')), 'JB 6-7', if(or(contains(outputs('Compose_Question_Norm'), 'jb 3'), contains(outputs('Compose_Question_Norm'), 'jb3'), contains(outputs('Compose_Question_Norm'), 'jb 4'), contains(outputs('Compose_Question_Norm'), 'jb4'), contains(outputs('Compose_Question_Norm'), 'jb 5'), contains(outputs('Compose_Question_Norm'), 'jb5')), 'JB 3-5', if(or(contains(outputs('Compose_Question_Norm'), 'jb 1'), contains(outputs('Compose_Question_Norm'), 'jb1'), contains(outputs('Compose_Question_Norm'), 'jb 2'), contains(outputs('Compose_Question_Norm'), 'jb2')), 'JB 1-2', 'Not specified'))))"
+                          }
                         }
                       },
                       "runAfter": {
@@ -1870,6 +1822,14 @@
                             "spacing": "Small"
                           },
                           {
+                            "type": "TextBlock",
+                            "text": "Asked by @{coalesce(outputs('Get_message_details')?['body/from/user/displayName'], variables('varUserEmail'))}: @{variables('varQuestionText')}",
+                            "size": "Small",
+                            "isSubtle": true,
+                            "wrap": true,
+                            "spacing": "Small"
+                          },
+                          {
                             "type": "FactSet",
                             "spacing": "Medium",
                             "facts": [
@@ -1899,65 +1859,12 @@
                             "wrap": true,
                             "spacing": "Small"
                           }
-                        ],
-                        "actions": [
-                          {
-                            "type": "Action.Submit",
-                            "title": "Ask another question",
-                            "style": "positive",
-                            "data": {
-                              "action": "ask_another"
-                            }
-                          },
-                          {
-                            "type": "Action.Submit",
-                            "title": "Show related topic",
-                            "data": {
-                              "action": "show_related"
-                            }
-                          },
-                          {
-                            "type": "Action.Submit",
-                            "title": "Clarify question",
-                            "data": {
-                              "action": "clarify_question"
-                            }
-                          },
-                          {
-                            "type": "Action.Submit",
-                            "title": "Done",
-                            "data": {
-                              "action": "exit"
-                            }
-                          }
                         ]
-                      }
-                    },
-                    "Post_Answer_Card_And_Wait": {
-                      "runAfter": {
-                        "Compose_Answer_Card": [
-                          "Succeeded"
-                        ]
-                      },
-                      "type": "OpenApiConnectionWebhook",
-                      "inputs": {
-                        "parameters": {
-                          "poster": "Flow bot",
-                          "location": "Chat with Flow bot",
-                          "body/body/recipient/to": "@{variables('varUserEmail')}",
-                          "body/body/messageBody": "@{string(outputs('Compose_Answer_Card'))}",
-                          "body/body/updateMessage": "Policy answer delivered."
-                        },
-                        "host": {
-                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
-                          "connectionName": "shared_teams",
-                          "operationId": "PostCardAndWaitForResponse"
-                        }
                       }
                     },
                     "Switch_FollowUp_Action": {
                       "runAfter": {
-                        "Post_Answer_Card_And_Wait": [
+                        "Reply_With_Answer_Card_In_Channel": [
                           "Succeeded"
                         ]
                       },
@@ -2062,8 +1969,31 @@
                           }
                         }
                       },
-                      "expression": "@coalesce(outputs('Post_Answer_Card_And_Wait')?['body/data/action'], 'exit')",
+                      "expression": "@string('exit')",
                       "type": "Switch"
+                    },
+                    "Reply_With_Answer_Card_In_Channel": {
+                      "runAfter": {
+                        "Compose_Answer_Card": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                          "connectionName": "shared_teams",
+                          "operationId": "ReplyWithCardToConversation"
+                        },
+                        "parameters": {
+                          "poster": "Flow bot",
+                          "location": "Channel",
+                          "body/recipient/groupId": "@coalesce(outputs('Get_message_details')?['body/channelIdentity/teamId'], '422ac08a-4434-4bda-b011-a68ec2fb9566')",
+                          "body/recipient/channelId": "@coalesce(outputs('Get_message_details')?['body/channelIdentity/channelId'], '19:s3ejdrIxuv4ltla0UM5P8CWGyejFbo3WqmKL3IeTK9g1@thread.tacv2')",
+                          "body/messageBody": "@{string(outputs('Compose_Answer_Card'))}",
+                          "body/parentMessageId": "@coalesce(outputs('Get_message_details')?['body/replyToId'], outputs('Get_message_details')?['body/id'])"
+                        }
+                      }
                     }
                   },
                   "runAfter": {
