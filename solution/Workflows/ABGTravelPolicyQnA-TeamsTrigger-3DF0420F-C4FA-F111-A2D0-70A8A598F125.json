@@ -1,0 +1,2284 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedsharepointonline_6b3d3"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedteams_5c711"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "When_keywords_are_mentioned": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_teams",
+              "operationId": "WebhookKeywordTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+            },
+            "parameters": {
+              "threadType": "channel",
+              "$search": "!travel, travelbot",
+              "requestBody/groupId": "422ac08a-4434-4bda-b011-a68ec2fb9566",
+              "requestBody/channels": [
+                "19:s3ejdrIxuv4ltla0UM5P8CWGyejFbo3WqmKL3IeTK9g1@thread.tacv2"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Get_message_details": {
+          "runAfter": {},
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_teams",
+              "operationId": "GetMessageDetails",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+            },
+            "parameters": {
+              "messageId": "@coalesce(triggerOutputs()?['body/messageId'], triggerOutputs()?['body/id'], '')",
+              "threadType": "channel",
+              "body/recipient/groupId": "422ac08a-4434-4bda-b011-a68ec2fb9566",
+              "body/recipient/channelId": "19:s3ejdrIxuv4ltla0UM5P8CWGyejFbo3WqmKL3IeTK9g1@thread.tacv2"
+            }
+          }
+        },
+        "Init_UserEmail": {
+          "runAfter": {
+            "Get_message_details": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varUserEmail",
+                "type": "string",
+                "value": "@coalesce(outputs('Get_message_details')?['body/from/user/id'], 'omkar.s@adityabirla.com')"
+              }
+            ]
+          }
+        },
+        "Init_QuestionText": {
+          "runAfter": {
+            "Init_UserEmail": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varQuestionText",
+                "type": "string",
+                "value": "@trim(replace(replace(replace(replace(replace(replace(coalesce(outputs('Get_message_details')?['body/body/plainTextContent'], outputs('Get_message_details')?['body/body/content'], ''), '<p>', ''), '</p>', ''), '<br>', ' '), '&nbsp;', ' '), '!travel', ''), 'travelbot', ''))"
+              }
+            ]
+          }
+        },
+        "Init_PrefillQuestion": {
+          "runAfter": {
+            "Init_QuestionText": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varPrefillQuestion",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          }
+        },
+        "Init_Topic": {
+          "runAfter": {
+            "Init_PrefillQuestion": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varTopic",
+                "type": "string",
+                "value": "All Topics (Auto-detect)"
+              }
+            ]
+          }
+        },
+        "Init_TravelType": {
+          "runAfter": {
+            "Init_Topic": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varTravelType",
+                "type": "string",
+                "value": "Not sure"
+              }
+            ]
+          }
+        },
+        "Init_EffectiveTravelType": {
+          "runAfter": {
+            "Init_TravelType": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varEffectiveTravelType",
+                "type": "string",
+                "value": "Not sure"
+              }
+            ]
+          }
+        },
+        "Init_JobBand": {
+          "runAfter": {
+            "Init_EffectiveTravelType": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varJobBand",
+                "type": "string",
+                "value": "Not specified"
+              }
+            ]
+          }
+        },
+        "Init_ContinueChat": {
+          "runAfter": {
+            "Init_JobBand": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varContinueChat",
+                "type": "boolean",
+                "value": true
+              }
+            ]
+          }
+        },
+        "Init_SkipEntryCard": {
+          "runAfter": {
+            "Init_ContinueChat": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varSkipEntryCard",
+                "type": "boolean",
+                "value": "@not(empty(trim(coalesce(triggerBody()?['initialQuestion'], ''))))"
+              }
+            ]
+          }
+        },
+        "Init_RulesList": {
+          "runAfter": {
+            "Init_SkipEntryCard": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varRulesList",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Init_BestScore": {
+          "runAfter": {
+            "Init_RulesList": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varBestScore",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Init_BestRule": {
+          "runAfter": {
+            "Init_BestScore": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varBestRule",
+                "type": "object",
+                "value": {}
+              }
+            ]
+          }
+        },
+        "Init_ReadyToAnswer": {
+          "runAfter": {
+            "Init_BestRule": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varReadyToAnswer",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          }
+        },
+        "Init_Clarified": {
+          "runAfter": {
+            "Init_ReadyToAnswer": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varClarified",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          }
+        },
+        "Init_ClarifyReason": {
+          "runAfter": {
+            "Init_Clarified": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varClarifyReason",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          }
+        },
+        "Init_CardFields": {
+          "runAfter": {
+            "Init_ClarifyReason": [
+              "Succeeded"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varCardHeader",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "varCardColor",
+                "type": "string",
+                "value": "Accent"
+              },
+              {
+                "name": "varMatchedAnswer",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "varMatchedReasoning",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "varMatchedTopic",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "varMatchedSection",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "varMatchedPageRef",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "varMatchedRuleId",
+                "type": "string",
+                "value": ""
+              },
+              {
+                "name": "varResolutionStatus",
+                "type": "string",
+                "value": "NotFound"
+              },
+              {
+                "name": "varErrorLog",
+                "type": "array",
+                "value": []
+              },
+              {
+                "name": "varQuestionsHandled",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Scope_Try_Main": {
+          "actions": {
+            "Scope_Try_FetchRules": {
+              "actions": {
+                "Get_FAQ_Rules": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "dataset": "https://adityabirla.sharepoint.com/sites/ProjectNirmanTraining",
+                      "table": "ABG Travel Policy FAQ",
+                      "$filter": "RecordType eq 'Rule'",
+                      "$top": 100
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "GetItems"
+                    }
+                  }
+                },
+                "Set_Rules_List": {
+                  "runAfter": {
+                    "Get_FAQ_Rules": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varRulesList",
+                    "value": "@coalesce(outputs('Get_FAQ_Rules')?['body/value'], json('[]'))"
+                  }
+                }
+              },
+              "runAfter": {},
+              "type": "Scope"
+            },
+            "Scope_Catch_FetchRules": {
+              "actions": {
+                "Set_Fetch_Error": {
+                  "runAfter": {},
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "varErrorLog",
+                    "value": "@concat('FetchRulesFailed: ', string(result('Scope_Try_FetchRules')))"
+                  }
+                },
+                "Compose_Error_Card_Early": {
+                  "runAfter": {
+                    "Set_Fetch_Error": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Compose",
+                  "inputs": {
+                    "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                    "type": "AdaptiveCard",
+                    "version": "1.4",
+                    "body": [
+                      {
+                        "type": "TextBlock",
+                        "text": "Travel Policy Assistant - Temporary Issue",
+                        "weight": "Bolder",
+                        "size": "Large",
+                        "color": "Attention",
+                        "wrap": true
+                      },
+                      {
+                        "type": "TextBlock",
+                        "text": "We encountered an unexpected error while processing your request. The incident has been logged for review.",
+                        "wrap": true,
+                        "spacing": "Small"
+                      },
+                      {
+                        "type": "FactSet",
+                        "facts": [
+                          {
+                            "title": "Timestamp (UTC):",
+                            "value": "@{utcNow()}"
+                          },
+                          {
+                            "title": "Run ID:",
+                            "value": "@{workflow()?['run']?['name']}"
+                          },
+                          {
+                            "title": "Policy Support:",
+                            "value": "corporate.admin@adityabirla.com"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "Post_FetchError_Card": {
+                  "runAfter": {
+                    "Compose_Error_Card_Early": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "poster": "Flow bot",
+                      "location": "Chat with Flow bot",
+                      "body/recipient": "@{variables('varUserEmail')}",
+                      "body/messageBody": "@{string(outputs('Compose_Error_Card_Early'))}"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                      "connectionName": "shared_teams",
+                      "operationId": "PostCardToConversation"
+                    }
+                  }
+                },
+                "Stop_Chat_On_FetchError": {
+                  "runAfter": {
+                    "Post_FetchError_Card": [
+                      "Succeeded",
+                      "Failed"
+                    ]
+                  },
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varContinueChat",
+                    "value": false
+                  }
+                }
+              },
+              "runAfter": {
+                "Scope_Try_FetchRules": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Scope"
+            },
+            "Set_Continue_False_If_No_Rules": {
+              "actions": {
+                "Stop_Chat_Empty_Rules": {
+                  "runAfter": {},
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varContinueChat",
+                    "value": false
+                  }
+                }
+              },
+              "runAfter": {
+                "Scope_Catch_FetchRules": [
+                  "Succeeded",
+                  "Skipped"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@length(variables('varRulesList'))",
+                  0
+                ]
+              },
+              "type": "If"
+            },
+            "Do_Until_User_Exits": {
+              "actions": {
+                "Condition_Show_Entry_Card": {
+                  "actions": {
+                    "Compose_Entry_Card": {
+                      "runAfter": {},
+                      "type": "Compose",
+                      "inputs": {
+                        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                        "type": "AdaptiveCard",
+                        "version": "1.4",
+                        "body": [
+                          {
+                            "type": "TextBlock",
+                            "text": "ABG Group Travel Policy Assistant",
+                            "weight": "Bolder",
+                            "size": "Large",
+                            "color": "Accent",
+                            "wrap": true
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "Ask any question about the Group Travel Policy 2025: Domestic (India) & International (Effective 1 July 2025 - 31 March 2029).",
+                            "isSubtle": true,
+                            "wrap": true,
+                            "spacing": "Small"
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "Your Question *",
+                            "weight": "Bolder",
+                            "spacing": "Medium"
+                          },
+                          {
+                            "type": "Input.Text",
+                            "id": "question_text",
+                            "placeholder": "e.g., What is the domestic meal limit without receipts? Or can I claim laundry for a 2-day trip?",
+                            "isMultiline": true,
+                            "isRequired": true,
+                            "errorMessage": "Please enter your travel policy question.",
+                            "value": "@{variables('varPrefillQuestion')}"
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "Topic (Optional)",
+                            "weight": "Bolder",
+                            "spacing": "Medium"
+                          },
+                          {
+                            "type": "Input.ChoiceSet",
+                            "id": "topic",
+                            "style": "compact",
+                            "value": "@{variables('varTopic')}",
+                            "choices": [
+                              {
+                                "title": "All Topics (Auto-detect)",
+                                "value": "All Topics (Auto-detect)"
+                              },
+                              {
+                                "title": "Domestic Travel",
+                                "value": "Domestic Travel"
+                              },
+                              {
+                                "title": "International Travel",
+                                "value": "International Travel"
+                              },
+                              {
+                                "title": "Accommodation",
+                                "value": "Accommodation"
+                              },
+                              {
+                                "title": "Meals",
+                                "value": "Meals"
+                              },
+                              {
+                                "title": "Claims and Reimbursements",
+                                "value": "Claims and Reimbursements"
+                              },
+                              {
+                                "title": "Forex Visa Insurance",
+                                "value": "Forex Visa Insurance"
+                              },
+                              {
+                                "title": "Safety and Travel Guidelines",
+                                "value": "Safety and Travel Guidelines"
+                              },
+                              {
+                                "title": "Policy Scope and Applicability",
+                                "value": "Policy Scope and Applicability"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "ColumnSet",
+                            "spacing": "Medium",
+                            "columns": [
+                              {
+                                "type": "Column",
+                                "width": "stretch",
+                                "items": [
+                                  {
+                                    "type": "TextBlock",
+                                    "text": "Travel Type",
+                                    "weight": "Bolder"
+                                  },
+                                  {
+                                    "type": "Input.ChoiceSet",
+                                    "id": "travel_type",
+                                    "style": "compact",
+                                    "value": "@{variables('varTravelType')}",
+                                    "choices": [
+                                      {
+                                        "title": "Not sure",
+                                        "value": "Not sure"
+                                      },
+                                      {
+                                        "title": "Domestic",
+                                        "value": "Domestic"
+                                      },
+                                      {
+                                        "title": "International",
+                                        "value": "International"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "Column",
+                                "width": "stretch",
+                                "items": [
+                                  {
+                                    "type": "TextBlock",
+                                    "text": "Job Band (if needed)",
+                                    "weight": "Bolder"
+                                  },
+                                  {
+                                    "type": "Input.ChoiceSet",
+                                    "id": "job_band",
+                                    "style": "compact",
+                                    "value": "@{variables('varJobBand')}",
+                                    "choices": [
+                                      {
+                                        "title": "Ask only if needed",
+                                        "value": "Not specified"
+                                      },
+                                      {
+                                        "title": "Exec A to JB 2",
+                                        "value": "Exec A to JB 2"
+                                      },
+                                      {
+                                        "title": "JB 3",
+                                        "value": "JB 3"
+                                      },
+                                      {
+                                        "title": "JB 4 to JB 5",
+                                        "value": "JB 4 to JB 5"
+                                      },
+                                      {
+                                        "title": "JB 6 to JB 7",
+                                        "value": "JB 6 to JB 7"
+                                      },
+                                      {
+                                        "title": "JB 8 to JB 9",
+                                        "value": "JB 8 to JB 9"
+                                      },
+                                      {
+                                        "title": "JB 10 to JB 11",
+                                        "value": "JB 10 to JB 11"
+                                      },
+                                      {
+                                        "title": "Director / Business Head",
+                                        "value": "Director / Business Head"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "actions": [
+                          {
+                            "type": "Action.Submit",
+                            "title": "Ask Policy Assistant",
+                            "style": "positive",
+                            "data": {
+                              "action": "submit_question"
+                            }
+                          },
+                          {
+                            "type": "Action.Submit",
+                            "title": "Close Chat",
+                            "associatedInputs": "none",
+                            "data": {
+                              "action": "exit"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "Post_Entry_Card_And_Wait": {
+                      "runAfter": {
+                        "Compose_Entry_Card": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "OpenApiConnectionWebhook",
+                      "inputs": {
+                        "parameters": {
+                          "poster": "Flow bot",
+                          "location": "Chat with Flow bot",
+                          "body/body/recipient/to": "@{variables('varUserEmail')}",
+                          "body/body/messageBody": "@{string(outputs('Compose_Entry_Card'))}",
+                          "body/body/updateMessage": "Searching the ABG Travel Policy 2025..."
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                          "connectionName": "shared_teams",
+                          "operationId": "PostCardAndWaitForResponse"
+                        }
+                      }
+                    },
+                    "Condition_Entry_Exit": {
+                      "actions": {
+                        "Set_Exit_From_Entry": {
+                          "runAfter": {},
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varContinueChat",
+                            "value": false
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Post_Entry_Card_And_Wait": [
+                          "Succeeded"
+                        ]
+                      },
+                      "else": {
+                        "actions": {
+                          "Set_Q_From_Card": {
+                            "runAfter": {},
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varQuestionText",
+                              "value": "@trim(coalesce(outputs('Post_Entry_Card_And_Wait')?['body/data/question_text'], ''))"
+                            }
+                          },
+                          "Set_Topic_From_Card": {
+                            "runAfter": {
+                              "Set_Q_From_Card": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varTopic",
+                              "value": "@coalesce(outputs('Post_Entry_Card_And_Wait')?['body/data/topic'], 'All Topics (Auto-detect)')"
+                            }
+                          },
+                          "Set_TravelType_From_Card": {
+                            "runAfter": {
+                              "Set_Topic_From_Card": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varTravelType",
+                              "value": "@coalesce(outputs('Post_Entry_Card_And_Wait')?['body/data/travel_type'], 'Not sure')"
+                            }
+                          },
+                          "Set_JobBand_From_Card": {
+                            "runAfter": {
+                              "Set_TravelType_From_Card": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varJobBand",
+                              "value": "@coalesce(outputs('Post_Entry_Card_And_Wait')?['body/data/job_band'], 'Not specified')"
+                            }
+                          }
+                        }
+                      },
+                      "expression": {
+                        "equals": [
+                          "@coalesce(outputs('Post_Entry_Card_And_Wait')?['body/data/action'], '')",
+                          "exit"
+                        ]
+                      },
+                      "type": "If"
+                    }
+                  },
+                  "runAfter": {},
+                  "else": {
+                    "actions": {
+                      "Reset_SkipEntryCard": {
+                        "runAfter": {},
+                        "type": "SetVariable",
+                        "inputs": {
+                          "name": "varSkipEntryCard",
+                          "value": false
+                        }
+                      }
+                    }
+                  },
+                  "expression": {
+                    "equals": [
+                      "@variables('varSkipEntryCard')",
+                      false
+                    ]
+                  },
+                  "type": "If"
+                },
+                "Condition_Process_Question": {
+                  "actions": {
+                    "Reset_Clarified": {
+                      "runAfter": {},
+                      "type": "SetVariable",
+                      "inputs": {
+                        "name": "varClarified",
+                        "value": false
+                      }
+                    },
+                    "Reset_ReadyToAnswer": {
+                      "runAfter": {
+                        "Reset_Clarified": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "SetVariable",
+                      "inputs": {
+                        "name": "varReadyToAnswer",
+                        "value": false
+                      }
+                    },
+                    "Do_Until_Ready_To_Answer": {
+                      "actions": {
+                        "Reset_Best_Score": {
+                          "runAfter": {},
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varBestScore",
+                            "value": 0
+                          }
+                        },
+                        "Reset_Best_Rule": {
+                          "runAfter": {
+                            "Reset_Best_Score": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varBestRule",
+                            "value": {}
+                          }
+                        },
+                        "Compose_Question_Norm": {
+                          "runAfter": {
+                            "Reset_Best_Rule": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "Compose",
+                          "inputs": "@toLower(trim(coalesce(variables('varQuestionText'), '')))"
+                        },
+                        "Set_Effective_TravelType": {
+                          "runAfter": {
+                            "Compose_Question_Norm": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varEffectiveTravelType",
+                            "value": "@if(not(equals(variables('varTravelType'), 'Not sure')), variables('varTravelType'), if(or(contains(outputs('Compose_Question_Norm'), 'international'), or(contains(outputs('Compose_Question_Norm'), 'overseas'), or(contains(outputs('Compose_Question_Norm'), 'forex'), or(contains(outputs('Compose_Question_Norm'), 'visa'), or(contains(outputs('Compose_Question_Norm'), 'passport'), contains(outputs('Compose_Question_Norm'), 'usd')))))), 'International', if(or(contains(outputs('Compose_Question_Norm'), 'domestic'), or(contains(outputs('Compose_Question_Norm'), 'india'), or(contains(outputs('Compose_Question_Norm'), 'inr'), or(contains(outputs('Compose_Question_Norm'), 'train'), contains(outputs('Compose_Question_Norm'), 'rail'))))), 'Domestic', 'Not sure')))"
+                          }
+                        },
+                        "Foreach_Rule": {
+                          "foreach": "@variables('varRulesList')",
+                          "actions": {
+                            "Filter_Keyword_Hits": {
+                              "runAfter": {},
+                              "type": "Query",
+                              "inputs": {
+                                "from": "@split(toLower(coalesce(items('Foreach_Rule')?['Keywords'], '')), ',')",
+                                "where": "@and(not(equals(trim(item()), '')), contains(outputs('Compose_Question_Norm'), trim(item())))"
+                              }
+                            },
+                            "Compose_Rule_Score": {
+                              "runAfter": {
+                                "Filter_Keyword_Hits": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "Compose",
+                              "inputs": "@if(equals(length(body('Filter_Keyword_Hits')), 0), 0, add(mul(length(body('Filter_Keyword_Hits')), 3), add(if(and(not(equals(variables('varTopic'), 'All Topics (Auto-detect)')), equals(coalesce(items('Foreach_Rule')?['Topic']?['Value'], ''), variables('varTopic'))), 2, 0), add(if(equals(variables('varEffectiveTravelType'), 'Not sure'), 0, if(equals(coalesce(items('Foreach_Rule')?['TravelType']?['Value'], ''), variables('varEffectiveTravelType')), 3, if(or(equals(coalesce(items('Foreach_Rule')?['TravelType']?['Value'], ''), 'Both'), equals(coalesce(items('Foreach_Rule')?['TravelType']?['Value'], ''), 'General')), 0, -2))), add(if(and(not(equals(variables('varJobBand'), 'Not specified')), contains(toLower(coalesce(items('Foreach_Rule')?['JobBandScope'], '')), toLower(take(variables('varJobBand'), 4)))), 4, 0), if(equals(coalesce(items('Foreach_Rule')?['Topic']?['Value'], ''), 'Out of Scope'), 2, 0))))))"
+                            },
+                            "Condition_New_Best": {
+                              "actions": {
+                                "Update_Best_Score": {
+                                  "runAfter": {},
+                                  "type": "SetVariable",
+                                  "inputs": {
+                                    "name": "varBestScore",
+                                    "value": "@outputs('Compose_Rule_Score')"
+                                  }
+                                },
+                                "Update_Best_Rule": {
+                                  "runAfter": {
+                                    "Update_Best_Score": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "type": "SetVariable",
+                                  "inputs": {
+                                    "name": "varBestRule",
+                                    "value": "@items('Foreach_Rule')"
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "Compose_Rule_Score": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "expression": {
+                                "greater": [
+                                  "@outputs('Compose_Rule_Score')",
+                                  "@variables('varBestScore')"
+                                ]
+                              },
+                              "type": "If"
+                            }
+                          },
+                          "runAfter": {
+                            "Set_Effective_TravelType": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "Foreach",
+                          "runtimeConfiguration": {
+                            "concurrency": {
+                              "repetitions": 1
+                            }
+                          }
+                        },
+                        "Condition_Needs_Clarification": {
+                          "actions": {
+                            "Set_Clarify_Reason": {
+                              "runAfter": {},
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varClarifyReason",
+                                "value": "@coalesce(variables('varBestRule')?['FallbackPrompt'], 'Please clarify travel type and job band so we can give the exact policy rule.')"
+                              }
+                            },
+                            "Log_Clarification_Needed": {
+                              "actions": {
+                                "Scope_Try_Write_Log": {
+                                  "actions": {
+                                    "Create_Log_Item": {
+                                      "runAfter": {},
+                                      "type": "OpenApiConnection",
+                                      "inputs": {
+                                        "parameters": {
+                                          "dataset": "https://adityabirla.sharepoint.com/sites/ProjectNirmanTraining",
+                                          "table": "ABG Travel Policy FAQ",
+                                          "item": {
+                                            "Title": "Clarification: @{take(variables('varQuestionText'), 60)}",
+                                            "RecordType": {
+                                              "Value": "@{if(equals('ClarificationNeeded', 'Error'), 'ErrorLog', 'QueryLog')}"
+                                            },
+                                            "MatchedRuleId": "@{coalesce(variables('varBestRule')?['RuleId'], '')}",
+                                            "QuestionText": "@{variables('varQuestionText')}",
+                                            "AnswerText": "Clarification card sent",
+                                            "ResolutionStatus": {
+                                              "Value": "'ClarificationNeeded'"
+                                            },
+                                            "UserEmail": "@{variables('varUserEmail')}",
+                                            "TravelType": {
+                                              "Value": "@{variables('varEffectiveTravelType')}"
+                                            },
+                                            "JobBandScope": "@{variables('varJobBand')}",
+                                            "LastReviewedOn": "@{utcNow()}",
+                                            "ErrorDetails": ""
+                                          }
+                                        },
+                                        "host": {
+                                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                          "connectionName": "shared_sharepointonline",
+                                          "operationId": "PostItem"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "runAfter": {},
+                                  "type": "Scope"
+                                },
+                                "Scope_Catch_Write_Log": {
+                                  "actions": {
+                                    "Append_Logging_Warning": {
+                                      "runAfter": {},
+                                      "type": "AppendToArrayVariable",
+                                      "inputs": {
+                                        "name": "varErrorLog",
+                                        "value": "@concat('LogWriteFailed: ', string(result('Scope_Try_Write_Log')))"
+                                      }
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Scope_Try_Write_Log": [
+                                      "Failed",
+                                      "TimedOut"
+                                    ]
+                                  },
+                                  "type": "Scope"
+                                }
+                              },
+                              "runAfter": {},
+                              "type": "Scope"
+                            },
+                            "Scope_Try_Clarify_Card": {
+                              "actions": {
+                                "Compose_Clarify_Card": {
+                                  "runAfter": {},
+                                  "type": "Compose",
+                                  "inputs": {
+                                    "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                                    "type": "AdaptiveCard",
+                                    "version": "1.4",
+                                    "body": [
+                                      {
+                                        "type": "TextBlock",
+                                        "text": "Quick Clarification Needed",
+                                        "weight": "Bolder",
+                                        "size": "Large",
+                                        "color": "Warning",
+                                        "wrap": true
+                                      },
+                                      {
+                                        "type": "TextBlock",
+                                        "text": "@{variables('varClarifyReason')}",
+                                        "wrap": true,
+                                        "spacing": "Small"
+                                      },
+                                      {
+                                        "type": "FactSet",
+                                        "facts": [
+                                          {
+                                            "title": "Your Question:",
+                                            "value": "@{variables('varQuestionText')}"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "TextBlock",
+                                        "text": "Travel Type",
+                                        "weight": "Bolder",
+                                        "spacing": "Medium"
+                                      },
+                                      {
+                                        "type": "Input.ChoiceSet",
+                                        "id": "travel_type",
+                                        "style": "expanded",
+                                        "value": "@{variables('varTravelType')}",
+                                        "choices": [
+                                          {
+                                            "title": "Domestic (India)",
+                                            "value": "Domestic"
+                                          },
+                                          {
+                                            "title": "International",
+                                            "value": "International"
+                                          },
+                                          {
+                                            "title": "Not sure",
+                                            "value": "Not sure"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "TextBlock",
+                                        "text": "Job Band",
+                                        "weight": "Bolder",
+                                        "spacing": "Medium"
+                                      },
+                                      {
+                                        "type": "Input.ChoiceSet",
+                                        "id": "job_band",
+                                        "style": "compact",
+                                        "value": "@{variables('varJobBand')}",
+                                        "choices": [
+                                          {
+                                            "title": "Not specified",
+                                            "value": "Not specified"
+                                          },
+                                          {
+                                            "title": "Exec A to JB 2",
+                                            "value": "Exec A to JB 2"
+                                          },
+                                          {
+                                            "title": "JB 3",
+                                            "value": "JB 3"
+                                          },
+                                          {
+                                            "title": "JB 4 to JB 5",
+                                            "value": "JB 4 to JB 5"
+                                          },
+                                          {
+                                            "title": "JB 6 to JB 7",
+                                            "value": "JB 6 to JB 7"
+                                          },
+                                          {
+                                            "title": "JB 8 to JB 9",
+                                            "value": "JB 8 to JB 9"
+                                          },
+                                          {
+                                            "title": "JB 10 to JB 11",
+                                            "value": "JB 10 to JB 11"
+                                          },
+                                          {
+                                            "title": "Director / Business Head",
+                                            "value": "Director / Business Head"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "TextBlock",
+                                        "text": "Additional details (e.g., trip duration in days, city name, flight hours)",
+                                        "weight": "Bolder",
+                                        "spacing": "Medium"
+                                      },
+                                      {
+                                        "type": "Input.Text",
+                                        "id": "extra_context",
+                                        "placeholder": "Optional details...",
+                                        "value": ""
+                                      }
+                                    ],
+                                    "actions": [
+                                      {
+                                        "type": "Action.Submit",
+                                        "title": "Get Exact Policy Answer",
+                                        "style": "positive",
+                                        "data": {
+                                          "action": "submit_clarification"
+                                        }
+                                      },
+                                      {
+                                        "type": "Action.Submit",
+                                        "title": "Show Best General Match",
+                                        "associatedInputs": "none",
+                                        "data": {
+                                          "action": "skip_clarification"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "Post_Clarify_Card_And_Wait": {
+                                  "runAfter": {
+                                    "Compose_Clarify_Card": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "type": "OpenApiConnectionWebhook",
+                                  "inputs": {
+                                    "parameters": {
+                                      "poster": "Flow bot",
+                                      "location": "Chat with Flow bot",
+                                      "body/body/recipient/to": "@{variables('varUserEmail')}",
+                                      "body/body/messageBody": "@{string(outputs('Compose_Clarify_Card'))}",
+                                      "body/body/updateMessage": "Updating your policy answer..."
+                                    },
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                                      "connectionName": "shared_teams",
+                                      "operationId": "PostCardAndWaitForResponse"
+                                    }
+                                  }
+                                },
+                                "Condition_Clarify_Submitted": {
+                                  "actions": {
+                                    "Compose_Clarify_Inputs": {
+                                      "runAfter": {},
+                                      "type": "Compose",
+                                      "inputs": {
+                                        "travelType": "@if(empty(coalesce(outputs('Post_Clarify_Card_And_Wait')?['body/data/travel_type'], '')), variables('varTravelType'), outputs('Post_Clarify_Card_And_Wait')?['body/data/travel_type'])",
+                                        "jobBand": "@if(empty(coalesce(outputs('Post_Clarify_Card_And_Wait')?['body/data/job_band'], '')), variables('varJobBand'), outputs('Post_Clarify_Card_And_Wait')?['body/data/job_band'])",
+                                        "question": "@trim(concat(variables('varQuestionText'), ' ', coalesce(outputs('Post_Clarify_Card_And_Wait')?['body/data/extra_context'], '')))"
+                                      }
+                                    },
+                                    "Update_TravelType_Clarify": {
+                                      "runAfter": {
+                                        "Compose_Clarify_Inputs": [
+                                          "Succeeded"
+                                        ]
+                                      },
+                                      "type": "SetVariable",
+                                      "inputs": {
+                                        "name": "varTravelType",
+                                        "value": "@outputs('Compose_Clarify_Inputs')?['travelType']"
+                                      }
+                                    },
+                                    "Update_JobBand_Clarify": {
+                                      "runAfter": {
+                                        "Update_TravelType_Clarify": [
+                                          "Succeeded"
+                                        ]
+                                      },
+                                      "type": "SetVariable",
+                                      "inputs": {
+                                        "name": "varJobBand",
+                                        "value": "@outputs('Compose_Clarify_Inputs')?['jobBand']"
+                                      }
+                                    },
+                                    "Update_Q_Clarify": {
+                                      "runAfter": {
+                                        "Update_JobBand_Clarify": [
+                                          "Succeeded"
+                                        ]
+                                      },
+                                      "type": "SetVariable",
+                                      "inputs": {
+                                        "name": "varQuestionText",
+                                        "value": "@outputs('Compose_Clarify_Inputs')?['question']"
+                                      }
+                                    },
+                                    "Mark_Clarified_ReScore": {
+                                      "runAfter": {
+                                        "Update_Q_Clarify": [
+                                          "Succeeded"
+                                        ]
+                                      },
+                                      "type": "SetVariable",
+                                      "inputs": {
+                                        "name": "varClarified",
+                                        "value": true
+                                      }
+                                    }
+                                  },
+                                  "runAfter": {
+                                    "Post_Clarify_Card_And_Wait": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "else": {
+                                    "actions": {
+                                      "Skip_Clarify_Proceed": {
+                                        "runAfter": {},
+                                        "type": "SetVariable",
+                                        "inputs": {
+                                          "name": "varReadyToAnswer",
+                                          "value": true
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "expression": {
+                                    "equals": [
+                                      "@coalesce(outputs('Post_Clarify_Card_And_Wait')?['body/data/action'], '')",
+                                      "submit_clarification"
+                                    ]
+                                  },
+                                  "type": "If"
+                                }
+                              },
+                              "runAfter": {
+                                "Log_Clarification_Needed": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "Scope"
+                            },
+                            "Scope_Catch_Clarify_Card": {
+                              "actions": {
+                                "Fallback_Ready_On_Clarify_Err": {
+                                  "runAfter": {},
+                                  "type": "SetVariable",
+                                  "inputs": {
+                                    "name": "varReadyToAnswer",
+                                    "value": true
+                                  }
+                                }
+                              },
+                              "runAfter": {
+                                "Scope_Try_Clarify_Card": [
+                                  "Failed",
+                                  "TimedOut"
+                                ]
+                              },
+                              "type": "Scope"
+                            }
+                          },
+                          "runAfter": {
+                            "Foreach_Rule": [
+                              "Succeeded"
+                            ]
+                          },
+                          "else": {
+                            "actions": {
+                              "Mark_Ready_To_Answer": {
+                                "runAfter": {},
+                                "type": "SetVariable",
+                                "inputs": {
+                                  "name": "varReadyToAnswer",
+                                  "value": true
+                                }
+                              }
+                            }
+                          },
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@variables('varClarified')",
+                                  false
+                                ]
+                              },
+                              {
+                                "greater": [
+                                  "@variables('varBestScore')",
+                                  0
+                                ]
+                              },
+                              {
+                                "equals": [
+                                  "@coalesce(variables('varBestRule')?['NeedsContext'], false)",
+                                  true
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "equals": [
+                                      "@variables('varEffectiveTravelType')",
+                                      "Not sure"
+                                    ]
+                                  },
+                                  {
+                                    "and": [
+                                      {
+                                        "equals": [
+                                          "@variables('varJobBand')",
+                                          "Not specified"
+                                        ]
+                                      },
+                                      {
+                                        "not": {
+                                          "equals": [
+                                            "@coalesce(variables('varBestRule')?['JobBandScope'], 'All')",
+                                            "All"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "and": [
+                                      {
+                                        "equals": [
+                                          "@coalesce(variables('varBestRule')?['RuleId'], '')",
+                                          "RULE_024"
+                                        ]
+                                      },
+                                      {
+                                        "not": {
+                                          "contains": [
+                                            "@outputs('Compose_Question_Norm')",
+                                            "day"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "type": "If"
+                        }
+                      },
+                      "runAfter": {
+                        "Reset_ReadyToAnswer": [
+                          "Succeeded"
+                        ]
+                      },
+                      "expression": "@equals(variables('varReadyToAnswer'), true)",
+                      "limit": {
+                        "count": 2,
+                        "timeout": "PT30M"
+                      },
+                      "type": "Until"
+                    },
+                    "Condition_Match_Found": {
+                      "actions": {
+                        "Condition_Is_OOS": {
+                          "actions": {
+                            "Set_OOS_Header": {
+                              "runAfter": {},
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varCardHeader",
+                                "value": "Outside Currently Loaded Policy Scope"
+                              }
+                            },
+                            "Set_OOS_Color": {
+                              "runAfter": {
+                                "Set_OOS_Header": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varCardColor",
+                                "value": "Warning"
+                              }
+                            },
+                            "Set_OOS_Status": {
+                              "runAfter": {
+                                "Set_OOS_Color": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varResolutionStatus",
+                                "value": "OutOfScope"
+                              }
+                            }
+                          },
+                          "runAfter": {},
+                          "else": {
+                            "actions": {
+                              "Set_Ans_Header": {
+                                "runAfter": {},
+                                "type": "SetVariable",
+                                "inputs": {
+                                  "name": "varCardHeader",
+                                  "value": "@coalesce(variables('varBestRule')?['Title'], 'Policy Answer')"
+                                }
+                              },
+                              "Set_Ans_Color": {
+                                "runAfter": {
+                                  "Set_Ans_Header": [
+                                    "Succeeded"
+                                  ]
+                                },
+                                "type": "SetVariable",
+                                "inputs": {
+                                  "name": "varCardColor",
+                                  "value": "Good"
+                                }
+                              },
+                              "Set_Ans_Status": {
+                                "runAfter": {
+                                  "Set_Ans_Color": [
+                                    "Succeeded"
+                                  ]
+                                },
+                                "type": "SetVariable",
+                                "inputs": {
+                                  "name": "varResolutionStatus",
+                                  "value": "Answered"
+                                }
+                              }
+                            }
+                          },
+                          "expression": {
+                            "equals": [
+                              "@coalesce(variables('varBestRule')?['Topic']?['Value'], '')",
+                              "Out of Scope"
+                            ]
+                          },
+                          "type": "If"
+                        },
+                        "Set_Matched_Answer": {
+                          "runAfter": {
+                            "Condition_Is_OOS": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varMatchedAnswer",
+                            "value": "@coalesce(variables('varBestRule')?['AnswerText'], '')"
+                          }
+                        },
+                        "Set_Matched_Reasoning": {
+                          "runAfter": {
+                            "Set_Matched_Answer": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varMatchedReasoning",
+                            "value": "@coalesce(variables('varBestRule')?['ShortReasoning'], '')"
+                          }
+                        },
+                        "Set_Matched_Topic": {
+                          "runAfter": {
+                            "Set_Matched_Reasoning": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varMatchedTopic",
+                            "value": "@coalesce(variables('varBestRule')?['Topic']?['Value'], 'General')"
+                          }
+                        },
+                        "Set_Matched_Section": {
+                          "runAfter": {
+                            "Set_Matched_Topic": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varMatchedSection",
+                            "value": "@coalesce(variables('varBestRule')?['SourceSection'], 'Not specified')"
+                          }
+                        },
+                        "Set_Matched_PageRef": {
+                          "runAfter": {
+                            "Set_Matched_Section": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varMatchedPageRef",
+                            "value": "@concat('Page ', string(coalesce(variables('varBestRule')?['SourcePage'], 1)), ' of 19')"
+                          }
+                        },
+                        "Set_Matched_RuleId": {
+                          "runAfter": {
+                            "Set_Matched_PageRef": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "varMatchedRuleId",
+                            "value": "@coalesce(variables('varBestRule')?['RuleId'], 'N/A')"
+                          }
+                        }
+                      },
+                      "runAfter": {
+                        "Do_Until_Ready_To_Answer": [
+                          "Succeeded"
+                        ]
+                      },
+                      "else": {
+                        "actions": {
+                          "Set_NF_Header": {
+                            "runAfter": {},
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varCardHeader",
+                              "value": "Not Found in Current Policy"
+                            }
+                          },
+                          "Set_NF_Color": {
+                            "runAfter": {
+                              "Set_NF_Header": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varCardColor",
+                              "value": "Attention"
+                            }
+                          },
+                          "Set_NF_Status": {
+                            "runAfter": {
+                              "Set_NF_Color": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varResolutionStatus",
+                              "value": "NotFound"
+                            }
+                          },
+                          "Set_NF_Answer": {
+                            "runAfter": {
+                              "Set_NF_Status": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varMatchedAnswer",
+                              "value": "I could not find a matching rule for this question in the currently loaded policy (Group Travel Policy 2025: Domestic and International). To stay strictly accurate, I do not answer from outside the loaded policy document."
+                            }
+                          },
+                          "Set_NF_Reasoning": {
+                            "runAfter": {
+                              "Set_NF_Answer": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varMatchedReasoning",
+                              "value": "Suggested topics: Domestic Travel, International Travel, Accommodation, Meals, Claims and Reimbursements, Forex Visa Insurance, Safety and Travel Guidelines. For uncovered questions, contact Corporate Administration (corporate.admin@adityabirla.com) or GCOE - Rewards & Benefits (abg.rewardspolicy@adityabirla.com). Your question has been logged for future policy FAQ coverage."
+                            }
+                          },
+                          "Set_NF_Topic": {
+                            "runAfter": {
+                              "Set_NF_Reasoning": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varMatchedTopic",
+                              "value": "Outside Current FAQ Rules / Unmatched"
+                            }
+                          },
+                          "Set_NF_Section": {
+                            "runAfter": {
+                              "Set_NF_Topic": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varMatchedSection",
+                              "value": "No matching section in loaded policy"
+                            }
+                          },
+                          "Set_NF_PageRef": {
+                            "runAfter": {
+                              "Set_NF_Section": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varMatchedPageRef",
+                              "value": "N/A"
+                            }
+                          },
+                          "Set_NF_RuleId": {
+                            "runAfter": {
+                              "Set_NF_PageRef": [
+                                "Succeeded"
+                              ]
+                            },
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varMatchedRuleId",
+                              "value": "UNMATCHED"
+                            }
+                          }
+                        }
+                      },
+                      "expression": {
+                        "greater": [
+                          "@variables('varBestScore')",
+                          0
+                        ]
+                      },
+                      "type": "If"
+                    },
+                    "Log_Final_Resolution": {
+                      "actions": {
+                        "Scope_Try_Log_Result": {
+                          "actions": {
+                            "Create_Result_Log": {
+                              "runAfter": {},
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "parameters": {
+                                  "dataset": "https://adityabirla.sharepoint.com/sites/ProjectNirmanTraining",
+                                  "table": "ABG Travel Policy FAQ",
+                                  "item": {
+                                    "Title": "@{concat(variables('varResolutionStatus'), ': ', take(variables('varQuestionText'), 60))}",
+                                    "RecordType": {
+                                      "Value": "QueryLog"
+                                    },
+                                    "MatchedRuleId": "@{variables('varMatchedRuleId')}",
+                                    "QuestionText": "@{variables('varQuestionText')}",
+                                    "AnswerText": "@{variables('varMatchedAnswer')}",
+                                    "ResolutionStatus": {
+                                      "Value": "@{variables('varResolutionStatus')}"
+                                    },
+                                    "UserEmail": "@{variables('varUserEmail')}",
+                                    "TravelType": {
+                                      "Value": "@{variables('varEffectiveTravelType')}"
+                                    },
+                                    "JobBandScope": "@{variables('varJobBand')}",
+                                    "LastReviewedOn": "@{utcNow()}"
+                                  }
+                                },
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "PostItem"
+                                }
+                              }
+                            }
+                          },
+                          "runAfter": {},
+                          "type": "Scope"
+                        },
+                        "Scope_Catch_Log_Result": {
+                          "actions": {
+                            "Record_Log_Warning": {
+                              "runAfter": {},
+                              "type": "AppendToArrayVariable",
+                              "inputs": {
+                                "name": "varErrorLog",
+                                "value": "@concat('QueryLogFailed: ', string(result('Scope_Try_Log_Result')))"
+                              }
+                            }
+                          },
+                          "runAfter": {
+                            "Scope_Try_Log_Result": [
+                              "Failed",
+                              "TimedOut"
+                            ]
+                          },
+                          "type": "Scope"
+                        }
+                      },
+                      "runAfter": {
+                        "Condition_Match_Found": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Scope"
+                    },
+                    "Increment_Questions_Handled": {
+                      "runAfter": {
+                        "Log_Final_Resolution": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "IncrementVariable",
+                      "inputs": {
+                        "name": "varQuestionsHandled",
+                        "value": 1
+                      }
+                    },
+                    "Compose_Answer_Card": {
+                      "runAfter": {
+                        "Increment_Questions_Handled": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Compose",
+                      "inputs": {
+                        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                        "type": "AdaptiveCard",
+                        "version": "1.4",
+                        "body": [
+                          {
+                            "type": "TextBlock",
+                            "text": "@{variables('varCardHeader')}",
+                            "weight": "Bolder",
+                            "size": "Large",
+                            "color": "@{variables('varCardColor')}",
+                            "wrap": true
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "@{variables('varMatchedAnswer')}",
+                            "wrap": true,
+                            "spacing": "Medium"
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "Reasoning / Scope Notes",
+                            "weight": "Bolder",
+                            "spacing": "Medium"
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "@{variables('varMatchedReasoning')}",
+                            "isSubtle": true,
+                            "wrap": true,
+                            "spacing": "Small"
+                          },
+                          {
+                            "type": "FactSet",
+                            "spacing": "Medium",
+                            "facts": [
+                              {
+                                "title": "Topic:",
+                                "value": "@{variables('varMatchedTopic')}"
+                              },
+                              {
+                                "title": "Policy Section:",
+                                "value": "@{variables('varMatchedSection')}"
+                              },
+                              {
+                                "title": "Page Reference:",
+                                "value": "@{variables('varMatchedPageRef')}"
+                              },
+                              {
+                                "title": "Rule ID:",
+                                "value": "@{variables('varMatchedRuleId')}"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "Source: ABMCPL / GHR / CORP ADMIN/2025 (Single-Document Scope)",
+                            "size": "Small",
+                            "isSubtle": true,
+                            "wrap": true,
+                            "spacing": "Small"
+                          }
+                        ],
+                        "actions": [
+                          {
+                            "type": "Action.Submit",
+                            "title": "Ask another question",
+                            "style": "positive",
+                            "data": {
+                              "action": "ask_another"
+                            }
+                          },
+                          {
+                            "type": "Action.Submit",
+                            "title": "Show related topic",
+                            "data": {
+                              "action": "show_related"
+                            }
+                          },
+                          {
+                            "type": "Action.Submit",
+                            "title": "Clarify question",
+                            "data": {
+                              "action": "clarify_question"
+                            }
+                          },
+                          {
+                            "type": "Action.Submit",
+                            "title": "Done",
+                            "data": {
+                              "action": "exit"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "Post_Answer_Card_And_Wait": {
+                      "runAfter": {
+                        "Compose_Answer_Card": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "OpenApiConnectionWebhook",
+                      "inputs": {
+                        "parameters": {
+                          "poster": "Flow bot",
+                          "location": "Chat with Flow bot",
+                          "body/body/recipient/to": "@{variables('varUserEmail')}",
+                          "body/body/messageBody": "@{string(outputs('Compose_Answer_Card'))}",
+                          "body/body/updateMessage": "Policy answer delivered."
+                        },
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                          "connectionName": "shared_teams",
+                          "operationId": "PostCardAndWaitForResponse"
+                        }
+                      }
+                    },
+                    "Switch_FollowUp_Action": {
+                      "runAfter": {
+                        "Post_Answer_Card_And_Wait": [
+                          "Succeeded"
+                        ]
+                      },
+                      "cases": {
+                        "Ask_Another": {
+                          "case": "ask_another",
+                          "actions": {
+                            "Clear_Prefill_Ask": {
+                              "runAfter": {},
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varPrefillQuestion",
+                                "value": ""
+                              }
+                            },
+                            "Reset_Topic_Ask": {
+                              "runAfter": {
+                                "Clear_Prefill_Ask": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varTopic",
+                                "value": "All Topics (Auto-detect)"
+                              }
+                            },
+                            "Reset_TravelType_Ask": {
+                              "runAfter": {
+                                "Reset_Topic_Ask": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varTravelType",
+                                "value": "Not sure"
+                              }
+                            },
+                            "Reset_JobBand_Ask": {
+                              "runAfter": {
+                                "Reset_TravelType_Ask": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varJobBand",
+                                "value": "Not specified"
+                              }
+                            }
+                          }
+                        },
+                        "Show_Related": {
+                          "case": "show_related",
+                          "actions": {
+                            "Prefill_Related_Topic": {
+                              "runAfter": {},
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varPrefillQuestion",
+                                "value": "@concat('Tell me more about ', variables('varMatchedTopic'))"
+                              }
+                            },
+                            "Set_Topic_Related": {
+                              "runAfter": {
+                                "Prefill_Related_Topic": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varTopic",
+                                "value": "@if(equals(variables('varMatchedTopic'), 'Outside Current FAQ Rules / Unmatched'), 'All Topics (Auto-detect)', if(equals(variables('varMatchedTopic'), 'Out of Scope'), 'All Topics (Auto-detect)', variables('varMatchedTopic')))"
+                              }
+                            }
+                          }
+                        },
+                        "Clarify_Question": {
+                          "case": "clarify_question",
+                          "actions": {
+                            "Prefill_Existing_Q": {
+                              "runAfter": {},
+                              "type": "SetVariable",
+                              "inputs": {
+                                "name": "varPrefillQuestion",
+                                "value": "@variables('varQuestionText')"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "default": {
+                        "actions": {
+                          "Stop_Chat_Done": {
+                            "runAfter": {},
+                            "type": "SetVariable",
+                            "inputs": {
+                              "name": "varContinueChat",
+                              "value": false
+                            }
+                          }
+                        }
+                      },
+                      "expression": "@coalesce(outputs('Post_Answer_Card_And_Wait')?['body/data/action'], 'exit')",
+                      "type": "Switch"
+                    }
+                  },
+                  "runAfter": {
+                    "Condition_Show_Entry_Card": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "and": [
+                      {
+                        "equals": [
+                          "@variables('varContinueChat')",
+                          true
+                        ]
+                      },
+                      {
+                        "not": {
+                          "equals": [
+                            "@trim(variables('varQuestionText'))",
+                            ""
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "type": "If"
+                }
+              },
+              "runAfter": {
+                "Set_Continue_False_If_No_Rules": [
+                  "Succeeded"
+                ]
+              },
+              "expression": "@equals(variables('varContinueChat'), false)",
+              "limit": {
+                "count": 15,
+                "timeout": "PT2H"
+              },
+              "type": "Until"
+            }
+          },
+          "runAfter": {
+            "Init_CardFields": [
+              "Succeeded"
+            ]
+          },
+          "type": "Scope"
+        },
+        "Scope_Catch_Main": {
+          "actions": {
+            "Compose_Main_Failures": {
+              "runAfter": {},
+              "type": "Compose",
+              "inputs": "@result('Scope_Try_Main')"
+            },
+            "Scope_Try_Log_Fatal_Error": {
+              "actions": {
+                "Create_Fatal_Error_Log": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "dataset": "https://adityabirla.sharepoint.com/sites/ProjectNirmanTraining",
+                      "table": "ABG Travel Policy FAQ",
+                      "item": {
+                        "Title": "@{concat('FlowError: ', take(coalesce(variables('varQuestionText'), 'SessionStart'), 60))}",
+                        "RecordType": {
+                          "Value": "ErrorLog"
+                        },
+                        "QuestionText": "@{variables('varQuestionText')}",
+                        "ResolutionStatus": {
+                          "Value": "Error"
+                        },
+                        "UserEmail": "@{variables('varUserEmail')}",
+                        "LastReviewedOn": "@{utcNow()}",
+                        "ErrorDetails": "@{take(string(outputs('Compose_Main_Failures')), 3000)}"
+                      }
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PostItem"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Compose_Main_Failures": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Scope"
+            },
+            "Scope_Catch_Log_Fatal_Error": {
+              "actions": {
+                "Compose_SP_Unavailable": {
+                  "runAfter": {},
+                  "type": "Compose",
+                  "inputs": "@result('Scope_Try_Log_Fatal_Error')"
+                }
+              },
+              "runAfter": {
+                "Scope_Try_Log_Fatal_Error": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Scope"
+            },
+            "Compose_Fallback_Error_Card": {
+              "runAfter": {
+                "Scope_Catch_Log_Fatal_Error": [
+                  "Succeeded",
+                  "Skipped"
+                ]
+              },
+              "type": "Compose",
+              "inputs": {
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                "type": "AdaptiveCard",
+                "version": "1.4",
+                "body": [
+                  {
+                    "type": "TextBlock",
+                    "text": "Travel Policy Assistant - Temporary Issue",
+                    "weight": "Bolder",
+                    "size": "Large",
+                    "color": "Attention",
+                    "wrap": true
+                  },
+                  {
+                    "type": "TextBlock",
+                    "text": "We encountered an unexpected error while processing your request. The incident has been logged for review.",
+                    "wrap": true,
+                    "spacing": "Small"
+                  },
+                  {
+                    "type": "FactSet",
+                    "facts": [
+                      {
+                        "title": "Timestamp (UTC):",
+                        "value": "@{utcNow()}"
+                      },
+                      {
+                        "title": "Run ID:",
+                        "value": "@{workflow()?['run']?['name']}"
+                      },
+                      {
+                        "title": "Policy Support:",
+                        "value": "corporate.admin@adityabirla.com"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "Scope_Try_Notify_Error_Teams": {
+              "actions": {
+                "Post_Error_Card_To_User": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "poster": "Flow bot",
+                      "location": "Chat with Flow bot",
+                      "body/recipient": "@{variables('varUserEmail')}",
+                      "body/messageBody": "@{string(outputs('Compose_Fallback_Error_Card'))}"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                      "connectionName": "shared_teams",
+                      "operationId": "PostCardToConversation"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Compose_Fallback_Error_Card": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Scope"
+            },
+            "Scope_Catch_Notify_Error_Teams": {
+              "actions": {
+                "Compose_Teams_Notify_Error": {
+                  "runAfter": {},
+                  "type": "Compose",
+                  "inputs": "@result('Scope_Try_Notify_Error_Teams')"
+                }
+              },
+              "runAfter": {
+                "Scope_Try_Notify_Error_Teams": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Scope"
+            }
+          },
+          "runAfter": {
+            "Scope_Try_Main": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope"
+        },
+        "Scope_Finally": {
+          "actions": {
+            "Compose_Session_Summary": {
+              "runAfter": {},
+              "type": "Compose",
+              "inputs": {
+                "user": "@variables('varUserEmail')",
+                "questionsHandled": "@variables('varQuestionsHandled')",
+                "lastStatus": "@variables('varResolutionStatus')",
+                "warnings": "@variables('varErrorLog')",
+                "completedAtUtc": "@utcNow()"
+              }
+            }
+          },
+          "runAfter": {
+            "Scope_Catch_Main": [
+              "Succeeded",
+              "Skipped",
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope"
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

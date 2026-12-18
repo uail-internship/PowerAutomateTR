@@ -5,7 +5,7 @@
       <LocalizedName description="Travel Policy QnA Assistant Omkar" languagecode="1033" />
     </LocalizedNames>
     <Descriptions />
-    <Version>1.0.0.2</Version>
+    <Version>1.0.0.3</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>Cr78cd4</UniqueName>
@@ -78,6 +78,7 @@
     </Publisher>
     <RootComponents>
       <RootComponent type="1" schemaName="cr413_travelpolicyfaq" behavior="0" />
+      <RootComponent type="29" id="{3df0420f-c4fa-f111-a2d0-70a8a598f125}" behavior="0" />
       <RootComponent type="29" id="{46f98149-d8f9-f111-a2d0-70a8a598f125}" behavior="0" />
       <RootComponent type="29" id="{9be0df70-d9f9-f111-a2d0-70a8a598f125}" behavior="0" />
       <RootComponent type="61" schemaName="cr413_travel_qna_assistant.html" behavior="0" />
