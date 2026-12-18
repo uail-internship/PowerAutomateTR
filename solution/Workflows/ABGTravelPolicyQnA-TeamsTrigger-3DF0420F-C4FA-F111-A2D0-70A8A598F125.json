@@ -3,18 +3,14 @@
     "connectionReferences": {
       "shared_sharepointonline": {
         "runtimeSource": "embedded",
-        "connection": {
-          "connectionReferenceLogicalName": "new_sharedsharepointonline_6b3d3"
-        },
+        "connection": {},
         "api": {
           "name": "shared_sharepointonline"
         }
       },
       "shared_teams": {
         "runtimeSource": "embedded",
-        "connection": {
-          "connectionReferenceLogicalName": "new_sharedteams_5c711"
-        },
+        "connection": {},
         "api": {
           "name": "shared_teams"
         }
@@ -35,6 +31,7 @@
       },
       "triggers": {
         "When_keywords_are_mentioned": {
+          "splitOn": "@triggerOutputs()?['body/value']",
           "type": "OpenApiConnectionWebhook",
           "inputs": {
             "host": {
@@ -54,36 +51,15 @@
         }
       },
       "actions": {
-        "Get_message_details": {
-          "runAfter": {},
-          "type": "OpenApiConnection",
-          "inputs": {
-            "host": {
-              "connectionName": "shared_teams",
-              "operationId": "GetMessageDetails",
-              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
-            },
-            "parameters": {
-              "messageId": "@coalesce(triggerOutputs()?['body/messageId'], triggerOutputs()?['body/id'], '')",
-              "threadType": "channel",
-              "body/recipient/groupId": "422ac08a-4434-4bda-b011-a68ec2fb9566",
-              "body/recipient/channelId": "19:s3ejdrIxuv4ltla0UM5P8CWGyejFbo3WqmKL3IeTK9g1@thread.tacv2"
-            }
-          }
-        },
         "Init_UserEmail": {
-          "runAfter": {
-            "Get_message_details": [
-              "Succeeded"
-            ]
-          },
+          "runAfter": {},
           "type": "InitializeVariable",
           "inputs": {
             "variables": [
               {
                 "name": "varUserEmail",
                 "type": "string",
-                "value": "@coalesce(outputs('Get_message_details')?['body/from/user/id'], 'omkar.s@adityabirla.com')"
+                "value": "omkar.s@adityabirla.com"
               }
             ]
           }
@@ -100,14 +76,59 @@
               {
                 "name": "varQuestionText",
                 "type": "string",
-                "value": "@trim(replace(replace(replace(replace(replace(replace(coalesce(outputs('Get_message_details')?['body/body/plainTextContent'], outputs('Get_message_details')?['body/body/content'], ''), '<p>', ''), '</p>', ''), '<br>', ' '), '&nbsp;', ' '), '!travel', ''), 'travelbot', ''))"
+                "value": ""
               }
             ]
           }
         },
-        "Init_PrefillQuestion": {
+        "Get_message_details": {
           "runAfter": {
             "Init_QuestionText": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_teams",
+              "operationId": "GetMessageDetails",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+            },
+            "parameters": {
+              "messageId": "@coalesce(triggerBody()?['messageId'], triggerOutputs()?['body/value']?[0]?['messageId'], triggerOutputs()?['body/messageId'], triggerOutputs()?['body/id'], '')",
+              "threadType": "channel",
+              "body/recipient/groupId": "@coalesce(triggerBody()?['teamId'], triggerOutputs()?['body/value']?[0]?['teamId'], '422ac08a-4434-4bda-b011-a68ec2fb9566')",
+              "body/recipient/channelId": "@coalesce(triggerBody()?['channelId'], triggerOutputs()?['body/value']?[0]?['channelId'], '19:s3ejdrIxuv4ltla0UM5P8CWGyejFbo3WqmKL3IeTK9g1@thread.tacv2')"
+            }
+          }
+        },
+        "Set_UserEmail": {
+          "runAfter": {
+            "Get_message_details": [
+              "Succeeded"
+            ]
+          },
+          "type": "SetVariable",
+          "inputs": {
+            "name": "varUserEmail",
+            "value": "@coalesce(outputs('Get_message_details')?['body/from/user/userPrincipalName'], outputs('Get_message_details')?['body/from/user/email'], outputs('Get_message_details')?['body/from/user/id'], 'omkar.s@adityabirla.com')"
+          }
+        },
+        "Set_QuestionText": {
+          "runAfter": {
+            "Set_UserEmail": [
+              "Succeeded"
+            ]
+          },
+          "type": "SetVariable",
+          "inputs": {
+            "name": "varQuestionText",
+            "value": "@trim(replace(replace(replace(replace(replace(replace(coalesce(outputs('Get_message_details')?['body/body/plainTextContent'], outputs('Get_message_details')?['body/body/content'], ''), '<p>', ''), '</p>', ''), '<br>', ' '), '&nbsp;', ' '), '!travel', ''), 'travelbot', ''))"
+          }
+        },
+        "Init_PrefillQuestion": {
+          "runAfter": {
+            "Set_QuestionText": [
               "Succeeded"
             ]
           },
